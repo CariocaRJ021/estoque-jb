@@ -77,12 +77,22 @@
   }
   .table-wrap {
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    overflow-x: auto;
+    overflow: auto;
+    max-height: 74vh;
   }
-  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-  th {
-    background: #0f172a; color: var(--muted); font-weight: 600; text-align: left;
-    padding: 12px 12px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.88rem; }
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #0f172a;
+    color: var(--muted);
+    font-weight: 600;
+    text-align: left;
+    padding: 12px 12px;
+    border-bottom: 2px solid var(--border);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
   }
   td { padding: 10px 12px; border-bottom: 1px solid rgba(51, 65, 85, 0.5); vertical-align: middle; }
   tr:hover td { background: rgba(30, 41, 59, 0.55); }
@@ -167,9 +177,12 @@
       border: 1px solid #cbd5e1 !important;
       border-radius: 4px !important;
       overflow: visible !important;
+      max-height: none !important;
     }
     table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
-    th {
+    thead th {
+      position: static !important;
+      box-shadow: none !important;
       background: #f1f5f9 !important;
       color: #0f172a !important;
       border-bottom: 1.5px solid #64748b !important;
@@ -221,28 +234,28 @@
   <div class="kpis">
     <div class="kpi danger">
       <div class="kpi-label">Itens Críticos (Ainda Faltam)</div>
-      <div class="kpi-value" id="kpiCritCount">21</div>
+      <div class="kpi-value" id="kpiCritCount">22</div>
       <div class="kpi-sub">Produtos com saldo negativo após pedido 04/12</div>
     </div>
     <div class="kpi danger">
       <div class="kpi-label">Total a Comprar (Inteiro)</div>
-      <div class="kpi-value" id="kpiMissingTotal">35</div>
+      <div class="kpi-value" id="kpiMissingTotal">36</div>
       <div class="kpi-sub">Soma exata de caixas/unidades pendentes</div>
     </div>
     <div class="kpi warn">
       <div class="kpi-label">Itens no Limite (Saldo = 0)</div>
-      <div class="kpi-value" id="kpiLimitCount">33</div>
+      <div class="kpi-value" id="kpiLimitCount">31</div>
       <div class="kpi-sub">Cobertos exatamente no mínimo</div>
     </div>
     <div class="kpi ok">
       <div class="kpi-label">Itens Abastecidos (Saldo &gt; 0)</div>
-      <div class="kpi-value" id="kpiOkCount">22</div>
+      <div class="kpi-value" id="kpiOkCount">23</div>
       <div class="kpi-sub">Com margem positiva para o fim de semana</div>
     </div>
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" id="tabBtnReport" onclick="switchTab('report')">Relatório Gerencial (21 Itens Críticos)</button>
+    <button class="tab-btn active" id="tabBtnReport" onclick="switchTab('report')">Relatório Gerencial (22 Itens Críticos)</button>
     <button class="tab-btn" id="tabBtnTable" onclick="switchTab('table')">Planilha Operacional (76 Itens)</button>
   </div>
 
@@ -328,7 +341,7 @@
 
 <script>
 const INITIAL_DATA = [{"id": 1, "categoria": "GINS", "produto": "GIN BEEFEATER", "unidadeMin": "UN", "minCris": 7, "minFlavio": 6, "fator": 1, "contagemUn": 4.5, "comprasCx": 2}, {"id": 2, "categoria": "GINS", "produto": "GIN MARINA", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 6, "comprasCx": 2}, {"id": 3, "categoria": "GINS", "produto": "GIN HENDRICKS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 4, "categoria": "GINS", "produto": "GIN BEEFEATER PINK", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 5, "categoria": "VODKAS", "produto": "VODKA ABSOLUT ELYX", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 6, "categoria": "VODKAS", "produto": "VODKA ABSOLUT NATURAL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 8, "comprasCx": 0}, {"id": 7, "categoria": "VODKAS", "produto": "VODKA SMIRNOFF", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 12.5, "comprasCx": 0}, {"id": 8, "categoria": "CACHAÇAS", "produto": "CACHAÇA JOIA DA SERRA", "unidadeMin": "UN", "minCris": 4, "minFlavio": 4, "fator": 1, "contagemUn": 3, "comprasCx": 2}, {"id": 9, "categoria": "CACHAÇAS", "produto": "CACHAÇA SALINAS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 10, "categoria": "BITTERS", "produto": "CAMPARI", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 11, "categoria": "BITTERS", "produto": "APEROL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 7, "fator": 1, "contagemUn": 3, "comprasCx": 4}, {"id": 12, "categoria": "BITTERS", "produto": "ANGOSTURA AROMATIC", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 4, "comprasCx": 0}, {"id": 13, "categoria": "BITTERS", "produto": "ANGOSTURA ORANGE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 14, "categoria": "SAQUE", "produto": "SAKE AZUMA KIRIN SOFT", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 15, "categoria": "RUM", "produto": "RUM MALIBU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 16, "categoria": "RUM", "produto": "RUM BACARDI CARTA BLANCA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 17, "categoria": "BRANDY", "produto": "DOMECQ", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 18, "categoria": "LICORES", "produto": "LICOR 43 DIEGO ZAMORA", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 19, "categoria": "LICORES", "produto": "LICOR DON LUIZ", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1}, {"id": 20, "categoria": "LICORES", "produto": "LICOR COINTREAU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 21, "categoria": "LICORES", "produto": "LICOR BALLENA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3, "comprasCx": 0}, {"id": 22, "categoria": "LICORES", "produto": "LICOR CURAÇAU TRIPLE SEC FINO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 23, "categoria": "LICORES", "produto": "LICOR FIREBALL", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 24, "categoria": "LICORES", "produto": "LICOR DRAMBUIE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 25, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO SILVER", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 26, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO GOLD", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 27, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 8 ANOS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0.5, "comprasCx": 0}, {"id": 28, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 29, "categoria": "WHISKYS", "produto": "WHISKY JAMESON 750ML", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1}, {"id": 30, "categoria": "WHISKYS", "produto": "WHISKY JIM BEAM WHITE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 31, "categoria": "WHISKYS", "produto": "WHISKY CHIVAS 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 32, "categoria": "VERMOUTH", "produto": "VERMOUTH CINZANO ROSSO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 33, "categoria": "VERMOUTH", "produto": "VERMOUTH MARTINI EXTRA DRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 34, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 TANGERINA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 35, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MARACUJA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3.5, "comprasCx": 0}, {"id": 36, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MORANGO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 37, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MAÇA VERDE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 38, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 CRAMBERRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0, "comprasCx": 1}, {"id": 39, "categoria": "SOFT", "produto": "AGUA COM GAS", "unidadeMin": "CX (12un)", "minCris": 10, "minFlavio": 10, "fator": 12, "contagemUn": 156, "comprasCx": 0}, {"id": 40, "categoria": "SOFT", "produto": "AGUA SEM GAS", "unidadeMin": "CX (12un)", "minCris": 20, "minFlavio": 20, "fator": 12, "contagemUn": 180, "comprasCx": 0}, {"id": 41, "categoria": "SOFT", "produto": "COCA COLA", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 70, "comprasCx": 0}, {"id": 42, "categoria": "SOFT", "produto": "COCA ZERO", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 46, "comprasCx": 0}, {"id": 43, "categoria": "SOFT", "produto": "GUARANA", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 23, "comprasCx": 0}, {"id": 44, "categoria": "SOFT", "produto": "GUARANA ZERO", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 14, "comprasCx": 0}, {"id": 45, "categoria": "SOFT", "produto": "SUKITA UVA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 17, "comprasCx": 0}, {"id": 46, "categoria": "SOFT", "produto": "SUKITA LARANJA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 8, "comprasCx": 0}, {"id": 47, "categoria": "SOFT", "produto": "TONICA", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 43, "comprasCx": 0}, {"id": 48, "categoria": "SOFT", "produto": "TONICA ZERO", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 51, "comprasCx": 0}, {"id": 49, "categoria": "SOFT", "produto": "SODA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 6, "comprasCx": 0}, {"id": 50, "categoria": "SOFT", "produto": "SODA ZERO", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 0, "comprasCx": 0}, {"id": 51, "categoria": "SOFT", "produto": "H2OH", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 18, "comprasCx": 0}, {"id": 52, "categoria": "SOFT", "produto": "PEPSI", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 14, "comprasCx": 0}, {"id": 53, "categoria": "SOFT", "produto": "PEPSI BLACK", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 22, "comprasCx": 0}, {"id": 54, "categoria": "SOFT", "produto": "RED BULL TRADICIONAL", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 73, "comprasCx": 0}, {"id": 55, "categoria": "SOFT", "produto": "REDBULL FRUTAS VERMELHAS SUGARFREE", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 26, "comprasCx": 0}, {"id": 56, "categoria": "SOFT", "produto": "REDBULL MARACUJA E MELÃO", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 14, "comprasCx": 0}, {"id": 57, "categoria": "SOFT", "produto": "RED BULL MELANCIA", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 44, "comprasCx": 0}, {"id": 58, "categoria": "SOFT", "produto": "RED BULL TROPICAL", "unidadeMin": "CX (24un)", "minCris": 3, "minFlavio": 2, "fator": 24, "contagemUn": 86, "comprasCx": 0}, {"id": 59, "categoria": "SOFT", "produto": "RED BULL SUGAR FREE", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 24, "comprasCx": 0}, {"id": 60, "categoria": "SOFT", "produto": "CAPSULA CAFÉ CERRADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 90, "comprasCx": 0}, {"id": 61, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DARK", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 60, "comprasCx": 0}, {"id": 62, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DESCAFEINADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 20, "comprasCx": 0}, {"id": 63, "categoria": "CERVEJAS", "produto": "STELLA ARTOIS", "unidadeMin": "CX (24un)", "minCris": 5, "minFlavio": 5, "fator": 24, "contagemUn": 120, "comprasCx": 0}, {"id": 64, "categoria": "CERVEJAS", "produto": "STELLA PURO GOLD", "unidadeMin": "CX (24un)", "minCris": 40, "minFlavio": 40, "fator": 24, "contagemUn": 360, "comprasCx": 20}, {"id": 65, "categoria": "CERVEJAS", "produto": "CORONA", "unidadeMin": "CX (24un)", "minCris": 25, "minFlavio": 25, "fator": 24, "contagemUn": 288, "comprasCx": 15}, {"id": 66, "categoria": "CERVEJAS", "produto": "MICHELOB", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 2, "comprasCx": 2}, {"id": 67, "categoria": "CERVEJAS", "produto": "SPATEN", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 0, "comprasCx": 2}, {"id": 68, "categoria": "CERVEJAS", "produto": "CORONA ZERO", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 62, "comprasCx": 0}, {"id": 69, "categoria": "CERVEJAS", "produto": "CHOPP BRAHMA BARRIL", "unidadeMin": "UN (BARRIL)", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 3, "comprasCx": 1}, {"id": 70, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD ROSE", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 4, "comprasCx": 2}, {"id": 71, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD BRUT", "unidadeMin": "UN", "minCris": 12, "minFlavio": 12, "fator": 1, "contagemUn": 9, "comprasCx": 0}, {"id": 72, "categoria": "CERVEJA 600ML", "produto": "STELLA ARTOIS 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 38, "comprasCx": 0}, {"id": 73, "categoria": "CERVEJA 600ML", "produto": "ORIGINAL 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 29, "comprasCx": 0}, {"id": 74, "categoria": "CERVEJA 600ML", "produto": "CORONA 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 13, "comprasCx": 0}, {"id": 75, "categoria": "CERVEJA 600ML", "produto": "SPATEN 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 10, "comprasCx": 0}, {"id": 76, "categoria": "CERVEJA 600ML", "produto": "STELLA PURO GOLD 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 31, "comprasCx": 0}];
-const STORAGE_KEY = 'estoque_jb_v8_cafe10un_spaten2';
+const STORAGE_KEY = 'estoque_jb_v9_sticky_cafe10un';
 
 let state = {
   profile: 'cris',
