@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Ferreirinha — Controle de Estoque & Compras | Jardim Botânico (v1.5)</title>
+<title>Ferreirinha — Controle de Estoque & Compras | Jardim Botânico (v1.6)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -485,7 +485,7 @@
         <div class="brand-top-line">
           <span class="brand-wordmark">FERREIRINHA</span>
           <span class="unit-pill"><span class="unit-dot"></span> Jardim Botânico</span>
-          <span class="version-pill">v1.5</span>
+          <span class="version-pill">v1.6</span>
         </div>
         <p class="title-sub">Controle de Estoque & Compras • Contagem 03/12 + Pedido 04/12 • Chopp 50L & Fichas Técnicas de Drinks</p>
       </div>
@@ -677,15 +677,15 @@
       <div class="col-selectors">
         <div style="display:flex;align-items:center;gap:6px;">
           <label style="font-size:0.82rem;color:var(--muted);">Aba:</label>
-          <select id="sheetSelect" onchange="parseSelectedSheet()"></select>
+          <select id="sheetSelect" onchange="onSheetChanged()"></select>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <label style="font-size:0.82rem;color:var(--muted);">Coluna Produto PDV:</label>
-          <select id="prodColSelect" onchange="recomputeSalesMatches()"></select>
+          <select id="prodColSelect" onchange="onColumnSelectionChanged()"></select>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <label style="font-size:0.82rem;color:var(--muted);">Coluna Quantidade:</label>
-          <select id="qtyColSelect" onchange="recomputeSalesMatches()"></select>
+          <select id="qtyColSelect" onchange="onColumnSelectionChanged()"></select>
         </div>
         <div style="margin-left:auto;font-size:0.82rem;color:var(--gold);font-weight:700;" id="salesMatchSummary"></div>
       </div>
@@ -725,6 +725,7 @@ const DEFAULT_RECIPES = [{"id": "rec_gin_tonica", "name": "GIN TÔNICA", "keywor
 const STORAGE_KEY = 'estoque_jb_v15_ferreirinha';
 const ALIAS_STORAGE_KEY = 'estoque_jb_sales_aliases_v2';
 const RECIPES_STORAGE_KEY = 'estoque_jb_recipes_v1';
+const COL_PREFS_STORAGE_KEY = 'estoque_jb_col_prefs_v1';
 
 let state = {
   profile: 'cris',
@@ -1114,6 +1115,35 @@ function parsePtNumber(val) {
   return isNaN(n) ? 0 : n;
 }
 
+function loadColPrefs() {
+  try {
+    return JSON.parse(localStorage.getItem(COL_PREFS_STORAGE_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveColPrefs() {
+  try {
+    const prefs = {
+      sheetName: document.getElementById('sheetSelect').value,
+      prodCol: document.getElementById('prodColSelect').value,
+      qtyCol: document.getElementById('qtyColSelect').value
+    };
+    localStorage.setItem(COL_PREFS_STORAGE_KEY, JSON.stringify(prefs));
+  } catch (e) {}
+}
+
+function onSheetChanged() {
+  saveColPrefs();
+  parseSelectedSheet();
+}
+
+function onColumnSelectionChanged() {
+  saveColPrefs();
+  recomputeSalesMatches();
+}
+
 function handleSalesFile(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -1137,6 +1167,15 @@ function handleSalesFile(event) {
         opt.textContent = name;
         sheetSel.appendChild(opt);
       });
+
+      const prefs = loadColPrefs();
+      if (prefs.sheetName && currentWorkbook.SheetNames.includes(prefs.sheetName)) {
+        sheetSel.value = prefs.sheetName;
+      } else {
+        const reportTab = currentWorkbook.SheetNames.find(n => normalizeStr(n).includes('REPORT') || normalizeStr(n).includes('VENDAS'));
+        if (reportTab) sheetSel.value = reportTab;
+      }
+
       parseSelectedSheet();
       document.getElementById('salesModal').classList.remove('hidden');
     } catch (err) {
@@ -1151,6 +1190,63 @@ function closeSalesModal() {
   document.getElementById('salesModal').classList.add('hidden');
 }
 
+function scoreProductColumn(header, rows) {
+  const nh = normalizeStr(header);
+  let score = 0;
+
+  // Penalizar fortemente colunas financeiras/totais/códigos (como "Total Item")
+  if (nh.includes('TOTAL') || nh.includes('VALOR') || nh.includes('PRECO') || nh.includes('VLR') || nh.includes('CUSTO') || nh.includes('DESCONTO') || nh.includes('SUBTOTAL')) {
+    score -= 100;
+  }
+  if (nh === 'COD' || nh === 'CODIGO' || nh === 'ID' || nh === 'QTD' || nh === 'QTDE' || nh.includes('QUANT')) {
+    score -= 80;
+  }
+
+  // Pontuar nomes típicos de descrição de produto no NCR Colibri / PDVs
+  if (nh === 'DESCRICAO' || nh === 'DESC' || nh === 'PRODUTO' || nh === 'MERCADORIA') score += 60;
+  else if (nh.includes('DESCRICAO') || nh.includes('PRODUTO') || nh.includes('MERCADORIA') || nh.includes('ARTIGO')) score += 50;
+  else if (nh === 'ITEM' || nh === 'NOME') score += 40;
+  else if (nh.includes('ITEM') && !nh.includes('TOTAL')) score += 25;
+
+  // Analisar amostra das primeiras 30 linhas: colunas de produto contêm texto com letras, não apenas números
+  let textCount = 0;
+  let numCount = 0;
+  const sample = rows.slice(0, 30);
+  sample.forEach(r => {
+    const val = String(r[header] || '').trim();
+    if (!val) return;
+    const hasLetters = /[A-Za-zÀ-ÿ]{3,}/.test(val);
+    const isNumericOnly = /^[\d.,\sR$-]+$/.test(val);
+    if (hasLetters && !isNumericOnly) textCount++;
+    else if (isNumericOnly) numCount++;
+  });
+
+  score += textCount * 3;
+  score -= numCount * 4;
+  return score;
+}
+
+function scoreQtyColumn(header, rows) {
+  const nh = normalizeStr(header);
+  let score = 0;
+
+  if (nh.includes('VALOR') || nh.includes('PRECO') || nh.includes('TOTAL ITEM') || nh.includes('SUBTOTAL')) {
+    score -= 80;
+  }
+  if (nh === 'QTD' || nh === 'QTDE' || nh === 'QUANT' || nh === 'QUANTIDADE') score += 70;
+  else if (nh.includes('QTD') || nh.includes('QUANT') || nh.includes('VENDID') || nh.includes('VOLUME')) score += 50;
+
+  let numCount = 0;
+  const sample = rows.slice(0, 30);
+  sample.forEach(r => {
+    const val = String(r[header] || '').trim();
+    if (!val) return;
+    if (/^[\d.,\s-]+$/.test(val)) numCount++;
+  });
+  score += numCount * 2;
+  return score;
+}
+
 function parseSelectedSheet() {
   if (!currentWorkbook) return;
   const sheetName = document.getElementById('sheetSelect').value;
@@ -1158,12 +1254,16 @@ function parseSelectedSheet() {
   const rawMatrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
 
   let headerRowIdx = 0;
-  for (let r = 0; r < Math.min(rawMatrix.length, 25); r++) {
+  for (let r = 0; r < Math.min(rawMatrix.length, 30); r++) {
     const row = rawMatrix[r];
     const nonEmpty = row.filter(c => String(c).trim() !== '');
     if (nonEmpty.length >= 2) {
       const joined = normalizeStr(nonEmpty.join(' '));
-      if (joined.includes('PRODUTO') || joined.includes('DESCRICAO') || joined.includes('ITEM') || joined.includes('QTD') || joined.includes('QUANT')) {
+      if (
+        joined.includes('PRODUTO') || joined.includes('DESCRICAO') ||
+        joined.includes('MERCADORIA') || joined.includes('QTDE') ||
+        joined.includes('QTD') || joined.includes('QUANT')
+      ) {
         headerRowIdx = r;
         break;
       }
@@ -1174,9 +1274,18 @@ function parseSelectedSheet() {
   }
 
   const headerRow = rawMatrix[headerRowIdx] || [];
+  const usedNames = new Map();
   currentHeaders = headerRow.map((h, idx) => {
-    const clean = String(h || '').trim();
-    return clean ? clean : `Coluna ${idx + 1}`;
+    let clean = String(h || '').trim();
+    if (!clean) clean = `Coluna ${idx + 1}`;
+    if (usedNames.has(clean)) {
+      const count = usedNames.get(clean) + 1;
+      usedNames.set(clean, count);
+      clean = `${clean} (${count})`;
+    } else {
+      usedNames.set(clean, 1);
+    }
+    return clean;
   });
 
   currentSheetRows = [];
@@ -1207,21 +1316,40 @@ function parseSelectedSheet() {
     qtySel.appendChild(opt2);
   });
 
-  let bestProd = currentHeaders[0] || '';
-  let bestQty = currentHeaders[1] || currentHeaders[0] || '';
+  const prefs = loadColPrefs();
+  let bestProd = '';
+  let bestQty = '';
 
-  currentHeaders.forEach(h => {
-    const nh = normalizeStr(h);
-    if (nh.includes('PRODUTO') || nh.includes('DESCRICAO') || nh.includes('ITEM') || nh.includes('NOME')) {
-      bestProd = h;
-    }
-    if (nh === 'QTD' || nh === 'QTDE' || nh.includes('QUANT') || nh.includes('VENDID') || nh.includes('VOLUME')) {
-      bestQty = h;
-    }
-  });
+  if (prefs.prodCol && currentHeaders.includes(prefs.prodCol)) {
+    bestProd = prefs.prodCol;
+  } else {
+    let maxProdScore = -9999;
+    currentHeaders.forEach(h => {
+      const s = scoreProductColumn(h, currentSheetRows);
+      if (s > maxProdScore) {
+        maxProdScore = s;
+        bestProd = h;
+      }
+    });
+  }
 
-  prodSel.value = bestProd;
-  qtySel.value = bestQty;
+  if (prefs.qtyCol && currentHeaders.includes(prefs.qtyCol)) {
+    bestQty = prefs.qtyCol;
+  } else {
+    let maxQtyScore = -9999;
+    currentHeaders.forEach(h => {
+      if (h === bestProd) return;
+      const s = scoreQtyColumn(h, currentSheetRows);
+      if (s > maxQtyScore) {
+        maxQtyScore = s;
+        bestQty = h;
+      }
+    });
+  }
+
+  prodSel.value = bestProd || currentHeaders[0] || '';
+  qtySel.value = bestQty || currentHeaders[1] || currentHeaders[0] || '';
+  saveColPrefs();
 
   recomputeSalesMatches();
 }
