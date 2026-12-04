@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Ferreirinha — Controle de Estoque & Compras | Jardim Botânico (v1.6)</title>
+<title>Ferreirinha — Controle Multi-Unidades & Perfis de Acesso (v2.0)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,12 +12,12 @@
   :root {
     --bg: #070b08;
     --bg-botanical: #0b110d;
-    --surface: rgba(15, 23, 18, 0.92);
+    --surface: rgba(15, 23, 18, 0.94);
     --surface-solid: #0f1712;
     --surface-2: #16221b;
     --surface-3: #1d2d24;
     --border: #283b30;
-    --border-gold: rgba(212, 197, 161, 0.32);
+    --border-gold: rgba(212, 197, 161, 0.35);
     --text: #f6f4ee;
     --cream: #ebe3d0;
     --cream-strong: #f5efe0;
@@ -32,6 +32,8 @@
     --warn-bg: rgba(224, 164, 56, 0.15);
     --ok: #3ea866;
     --ok-bg: rgba(62, 168, 102, 0.16);
+    --info: #38bdf8;
+    --info-bg: rgba(56, 189, 248, 0.14);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -48,30 +50,164 @@
     padding: 20px;
     min-height: 100vh;
   }
-  .container { max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
+  .container { max-width: 1440px; margin: 0 auto; position: relative; z-index: 1; }
+  .hidden { display: none !important; }
 
-  /* Cabeçalho Identidade Ferreirinha */
+  /* ==================== TELA DE LOGIN / ACESSO ==================== */
+  .login-screen {
+    min-height: calc(100vh - 40px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 500px;
+    background: linear-gradient(155deg, rgba(18, 28, 22, 0.98) 0%, rgba(10, 16, 12, 0.99) 100%);
+    border: 1px solid var(--border-gold);
+    border-radius: 20px;
+    padding: 32px 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(245, 239, 224, 0.1);
+  }
+  .login-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .login-emblem {
+    width: 68px; height: 68px; border-radius: 50%;
+    background: var(--cream-strong);
+    border: 2px solid var(--gold);
+    margin: 0 auto 14px auto;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  }
+  .login-wordmark {
+    font-family: 'Cinzel Decorative', 'Playfair Display', Georgia, serif;
+    font-size: 1.65rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    color: var(--cream-strong);
+  }
+  .login-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .form-control {
+    width: 100%;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 0.94rem;
+    font-family: inherit;
+    outline: none;
+  }
+  .form-control:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(212, 197, 161, 0.16);
+  }
+  .login-btn {
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--gold);
+    background: linear-gradient(135deg, #357a4c 0%, #245434 100%);
+    color: var(--cream-strong);
+    font-weight: 700;
+    font-size: 0.96rem;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-top: 6px;
+    font-family: inherit;
+  }
+  .login-btn:hover {
+    background: linear-gradient(135deg, #3f8f5a 0%, #2d6640 100%);
+    color: #fff;
+  }
+  .login-error {
+    background: var(--danger-bg);
+    border: 1px solid rgba(224, 82, 82, 0.45);
+    color: #fca5a5;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    margin-bottom: 14px;
+  }
+  .quick-profiles {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .quick-profiles-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 10px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .quick-chip {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.76rem;
+    color: var(--cream);
+    cursor: pointer;
+    text-align: left;
+    transition: 0.15s;
+    font-family: inherit;
+  }
+  .quick-chip:hover {
+    border-color: var(--gold);
+    background: var(--surface-3);
+  }
+  .quick-chip strong {
+    display: block;
+    color: var(--cream-strong);
+    font-size: 0.78rem;
+  }
+  .quick-chip span {
+    color: var(--muted);
+    font-size: 0.71rem;
+  }
+
+  /* ==================== CABEÇALHO PRINCIPAL ==================== */
   header {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 18px;
+    gap: 16px;
     background: linear-gradient(145deg, rgba(18, 28, 22, 0.96) 0%, rgba(11, 18, 14, 0.98) 100%);
     border: 1px solid var(--border-gold);
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(245, 239, 224, 0.08);
-    border-radius: 16px; padding: 20px 24px; margin-bottom: 20px;
+    border-radius: 16px; padding: 18px 22px; margin-bottom: 16px;
     position: relative; overflow: hidden;
   }
-  header::before {
-    content: "";
-    position: absolute; top: -40px; right: -40px; width: 220px; height: 220px;
-    background: radial-gradient(circle, rgba(61, 139, 87, 0.16) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
   .brand-left {
-    display: flex; align-items: center; gap: 16px;
+    display: flex; align-items: center; gap: 15px;
   }
   .brand-emblem {
-    width: 56px; height: 56px; border-radius: 50%;
+    width: 54px; height: 54px; border-radius: 50%;
     background: var(--cream-strong);
     border: 2px solid var(--gold);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
@@ -80,11 +216,11 @@
   }
   .brand-title-wrap { display: flex; flex-direction: column; }
   .brand-top-line {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
   }
   .brand-wordmark {
     font-family: 'Cinzel Decorative', 'Playfair Display', Georgia, serif;
-    font-size: 1.48rem;
+    font-size: 1.42rem;
     font-weight: 900;
     letter-spacing: 0.04em;
     color: var(--cream-strong);
@@ -96,80 +232,161 @@
     border: 1px solid rgba(78, 168, 108, 0.48);
     color: var(--cream-strong);
     padding: 3px 11px; border-radius: 999px;
-    font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
   }
   .unit-dot {
     width: 7px; height: 7px; border-radius: 50%; background: #4ade80;
     box-shadow: 0 0 8px #4ade80;
   }
-  .version-pill {
-    display: inline-block; background: rgba(212, 197, 161, 0.16); color: var(--gold);
-    border: 1px solid rgba(212, 197, 161, 0.38); border-radius: 999px;
-    padding: 2px 9px; font-size: 0.72rem; font-weight: 700;
+  .role-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 0.73rem; font-weight: 700; letter-spacing: 0.03em;
+  }
+  .role-adm {
+    background: rgba(62, 168, 102, 0.22);
+    border: 1px solid rgba(62, 168, 102, 0.5);
+    color: #86efac;
+  }
+  .role-readonly {
+    background: rgba(224, 164, 56, 0.2);
+    border: 1px solid rgba(224, 164, 56, 0.5);
+    color: #fcd34d;
   }
   .title-sub {
-    font-size: 0.84rem; color: var(--muted); margin-top: 5px;
+    font-size: 0.82rem; color: var(--muted); margin-top: 5px;
   }
 
-  .header-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-  select, input[type="text"], input[type="number"] {
+  /* Barra de Seleção de Unidades (4 Casas + Consolidado) */
+  .houses-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+  }
+  .houses-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .house-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.16s;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: inherit;
+  }
+  .house-btn:hover {
+    border-color: var(--gold);
+    color: var(--cream-strong);
+  }
+  .house-btn.active {
+    background: linear-gradient(135deg, #2f6b43 0%, #204a2e 100%);
+    border-color: var(--gold);
+    color: var(--cream-strong);
+    box-shadow: 0 3px 12px rgba(47, 107, 67, 0.4);
+  }
+  .house-btn.consolidated.active {
+    background: linear-gradient(135deg, #6b582f 0%, #4a3b1f 100%);
+    border-color: var(--gold);
+    color: #fff;
+  }
+  .house-tag-empty {
+    font-size: 0.68rem;
+    background: rgba(158, 176, 163, 0.16);
+    color: var(--muted);
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .house-tag-active {
+    font-size: 0.68rem;
+    background: rgba(78, 168, 108, 0.25);
+    color: #86efac;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .readonly-banner {
+    background: rgba(224, 164, 56, 0.14);
+    border: 1px solid rgba(224, 164, 56, 0.42);
+    color: #fde68a;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.83rem;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  select, input[type="text"], input[type="number"], input[type="password"] {
     background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; outline: none;
+    border-radius: 8px; padding: 8px 12px; font-size: 0.87rem; outline: none;
     font-family: inherit;
   }
   select:focus, input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212, 197, 161, 0.15); }
+  input:disabled, select:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
 
   .btn {
     border: 1px solid var(--border); background: var(--surface-2); color: var(--cream);
-    padding: 8px 14px; border-radius: 8px; font-size: 0.86rem; font-weight: 600;
+    padding: 8px 13px; border-radius: 8px; font-size: 0.84rem; font-weight: 600;
     cursor: pointer; transition: 0.18s; display: inline-flex; align-items: center; gap: 6px;
     font-family: inherit;
   }
   .btn:hover { border-color: var(--gold); color: var(--cream-strong); background: var(--surface-3); }
-
-  /* Botões na paleta oficial Ferreirinha */
-  .btn-primary {
-    background: #2f6b43; border-color: #469660; color: var(--cream-strong);
-  }
+  .btn-primary { background: #2f6b43; border-color: #469660; color: var(--cream-strong); }
   .btn-primary:hover { background: #387d4f; border-color: var(--gold); color: #fff; }
-
   .btn-sales {
     background: linear-gradient(135deg, #357a4c 0%, #265937 100%);
     border-color: var(--gold);
     color: var(--cream-strong);
     box-shadow: 0 4px 14px rgba(53, 122, 76, 0.35);
   }
-  .btn-sales:hover {
-    background: linear-gradient(135deg, #3f8f5a 0%, #2e6b42 100%);
-    color: #fff;
-  }
-
-  .btn-success {
-    background: #2e7045; border-color: #4ea86c; color: var(--cream-strong);
-  }
+  .btn-sales:hover { background: linear-gradient(135deg, #3f8f5a 0%, #2e6b42 100%); color: #fff; }
+  .btn-success { background: #2e7045; border-color: #4ea86c; color: var(--cream-strong); }
   .btn-success:hover { background: #388553; color: #fff; }
-
-  .btn-pdf {
-    background: #7c2d2d; border-color: #b54545; color: var(--cream-strong);
-  }
+  .btn-pdf { background: #7c2d2d; border-color: #b54545; color: var(--cream-strong); }
   .btn-pdf:hover { background: #963636; color: #fff; }
-
-  .btn-sm { padding: 5px 10px; font-size: 0.79rem; }
+  .btn-logout { background: rgba(224, 82, 82, 0.14); border-color: rgba(224, 82, 82, 0.4); color: #fca5a5; }
+  .btn-logout:hover { background: rgba(224, 82, 82, 0.25); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
 
   /* KPIs */
   .kpis {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px; margin-bottom: 20px;
+    gap: 14px; margin-bottom: 18px;
   }
   .kpi {
     background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-    padding: 16px 20px; backdrop-filter: blur(8px);
+    padding: 15px 18px; backdrop-filter: blur(8px);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   }
-  .kpi-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
-  .kpi-value { font-size: 1.8rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .kpi-sub { font-size: 0.79rem; color: var(--muted); margin-top: 4px; }
+  .kpi-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+  .kpi-value { font-size: 1.75rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
   .kpi.danger { border-left: 3px solid var(--danger); }
   .kpi.danger .kpi-value { color: var(--danger); }
   .kpi.warn { border-left: 3px solid var(--warn); }
@@ -184,7 +401,7 @@
   }
   .tab-btn {
     background: transparent; border: 1px solid transparent; color: var(--muted);
-    padding: 8px 16px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    padding: 8px 15px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 0.88rem;
     transition: 0.15s; font-family: inherit;
   }
   .tab-btn:hover { color: var(--cream); }
@@ -211,7 +428,7 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 0.88rem;
+    font-size: 0.87rem;
   }
   thead th {
     position: sticky;
@@ -221,7 +438,7 @@
     color: var(--cream-strong);
     font-weight: 700;
     text-align: left;
-    padding: 13px 12px;
+    padding: 12px 11px;
     border-bottom: 2px solid var(--accent);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
     white-space: nowrap;
@@ -230,14 +447,14 @@
   thead th:last-child { border-top-right-radius: 13px; }
 
   td {
-    padding: 10px 12px;
+    padding: 9px 11px;
     border-bottom: 1px solid rgba(40, 59, 48, 0.65);
     vertical-align: middle;
     background: var(--surface-solid);
   }
   tr:hover td { background: #17241c; }
 
-  @media (max-width: 1100px) {
+  @media (max-width: 1150px) {
     body { padding: 12px; }
     .table-wrap {
       overflow: auto;
@@ -254,23 +471,17 @@
       min-width: 165px;
       max-width: 205px;
     }
-    tr:hover td.col-produto {
-      background: #17241c;
-    }
+    tr:hover td.col-produto { background: #17241c; }
     thead th.col-produto {
-      position: sticky;
-      left: 0;
-      top: 0;
-      z-index: 60;
-      background: #132018;
-      border-right: 2px solid var(--accent);
+      position: sticky; left: 0; top: 0; z-index: 60;
+      background: #132018; border-right: 2px solid var(--accent);
     }
   }
 
   .num { text-align: right; font-variant-numeric: tabular-nums; }
   .center { text-align: center; }
   .badge {
-    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap;
   }
   .badge-danger { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(224, 82, 82, 0.4); }
   .badge-warn { background: var(--warn-bg); color: #fcd34d; border: 1px solid rgba(224, 164, 56, 0.4); }
@@ -278,11 +489,11 @@
   .badge-recipe { background: rgba(212, 197, 161, 0.16); color: var(--gold); border: 1px solid rgba(212, 197, 161, 0.42); }
 
   .cell-input {
-    width: 76px; text-align: right; padding: 5px 8px; font-weight: 600;
+    width: 74px; text-align: right; padding: 5px 7px; font-weight: 600;
   }
   .step-group { display: inline-flex; align-items: center; gap: 4px; }
   .step-btn {
-    width: 26px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+    width: 25px; height: 27px; border-radius: 6px; border: 1px solid var(--border);
     background: var(--surface-2); color: var(--cream); font-weight: 700; cursor: pointer;
   }
   .step-btn:hover { border-color: var(--gold); color: var(--cream-strong); }
@@ -299,20 +510,19 @@
   pre.whatsapp-box {
     background: #0a100c; border: 1px solid var(--border); border-radius: 10px;
     padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.85rem; color: var(--cream); white-space: pre-wrap; margin-top: 16px;
+    font-size: 0.84rem; color: var(--cream); white-space: pre-wrap; margin-top: 16px;
   }
-  .hidden { display: none !important; }
   .toast {
     position: fixed; bottom: 20px; right: 20px; background: #2f6b43; border: 1px solid var(--gold);
-    color: var(--cream-strong); padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 0.88rem;
+    color: var(--cream-strong); padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 0.87rem;
     box-shadow: 0 10px 25px rgba(0,0,0,0.55); opacity: 0; transition: 0.25s; pointer-events: none; z-index: 9999;
   }
   .toast.show { opacity: 1; }
   .print-only-header { display: none; }
 
-  /* Cards de Fichas Técnicas */
+  /* Cards de Fichas Técnicas & Usuários */
   .recipes-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(370px, 1fr)); gap: 16px;
   }
   .recipe-card {
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
@@ -323,13 +533,13 @@
     border-bottom: 1px solid var(--border); padding-bottom: 10px;
   }
   .recipe-title-input {
-    font-weight: 700; font-size: 0.95rem; background: #0b120e; color: var(--cream-strong); width: 100%;
+    font-weight: 700; font-size: 0.94rem; background: #0b120e; color: var(--cream-strong); width: 100%;
   }
   .ing-row {
-    display: grid; grid-template-columns: 1fr 94px 32px; gap: 8px; align-items: center;
+    display: grid; grid-template-columns: 1fr 92px 32px; gap: 8px; align-items: center;
   }
-  .ing-row select { font-size: 0.82rem; padding: 6px 8px; width: 100%; }
-  .ing-row input { font-size: 0.82rem; padding: 6px 8px; text-align: right; width: 100%; }
+  .ing-row select { font-size: 0.81rem; padding: 6px 8px; width: 100%; }
+  .ing-row input { font-size: 0.81rem; padding: 6px 8px; text-align: right; width: 100%; }
   .calc-helper {
     background: #0b120e; border: 1px solid var(--border-gold); border-radius: 10px;
     padding: 12px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
@@ -350,9 +560,7 @@
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
   }
   .modal-header h2 { font-size: 1.15rem; font-weight: 700; color: var(--cream-strong); }
-  .modal-body {
-    padding: 18px 22px; overflow-y: auto; flex: 1;
-  }
+  .modal-body { padding: 18px 22px; overflow-y: auto; flex: 1; }
   .modal-footer {
     padding: 14px 22px; border-top: 1px solid var(--border);
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
@@ -360,29 +568,18 @@
   }
   .info-banner {
     background: rgba(61, 139, 87, 0.14); border: 1px solid rgba(78, 168, 108, 0.35);
-    border-radius: 10px; padding: 12px 14px; font-size: 0.85rem; color: var(--cream); margin-bottom: 14px;
+    border-radius: 10px; padding: 12px 14px; font-size: 0.84rem; color: var(--cream); margin-bottom: 14px;
   }
   .col-selectors {
     display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px;
     background: var(--surface-2); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
   }
-  .modal-table-wrap {
-    border: 1px solid var(--border); border-radius: 10px; overflow: auto; max-height: 46vh;
-  }
-  .modal-table-wrap thead th {
-    position: sticky; top: 0; z-index: 10; box-shadow: none;
-  }
-  .map-select {
-    max-width: 280px; font-size: 0.82rem; padding: 6px 8px;
-  }
-  .factor-input {
-    width: 86px; text-align: right; font-size: 0.82rem; padding: 6px 8px;
-  }
-  .recipe-breakdown {
-    font-size: 0.78rem; color: var(--gold); line-height: 1.4;
-  }
+  .modal-table-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: auto; max-height: 46vh; }
+  .modal-table-wrap thead th { position: sticky; top: 0; z-index: 10; box-shadow: none; }
+  .map-select { max-width: 280px; font-size: 0.81rem; padding: 6px 8px; }
+  .factor-input { width: 84px; text-align: right; font-size: 0.81rem; padding: 6px 8px; }
+  .recipe-breakdown { font-size: 0.77rem; color: var(--gold); line-height: 1.4; }
 
-  /* Rodapé discreto Ferreirinha */
   footer.brand-footer {
     margin-top: 22px; text-align: center; font-size: 0.78rem; color: var(--muted);
     padding: 10px; border-top: 1px solid rgba(40, 59, 48, 0.6);
@@ -391,87 +588,86 @@
   @media print {
     @page { size: A4 portrait; margin: 14mm; }
     body {
-      background: #ffffff !important;
-      background-image: none !important;
-      color: #0f172a !important;
-      padding: 0 !important;
-      font-size: 11pt;
+      background: #ffffff !important; background-image: none !important;
+      color: #0f172a !important; padding: 0 !important; font-size: 11pt;
     }
-    header, .kpis, .tabs, #viewTable, #viewRecipes, .report-actions, .whatsapp-box, .toast, .modal-backdrop, footer.brand-footer {
+    header, .houses-bar, .readonly-banner, .kpis, .tabs, #viewTable, #viewRecipes, #viewUsers, .report-actions, .whatsapp-box, .toast, .modal-backdrop, footer.brand-footer {
       display: none !important;
     }
-    #viewReport {
-      display: block !important;
-    }
-    .report-card {
-      background: #ffffff !important;
-      border: none !important;
-      padding: 0 !important;
-    }
-    .report-header {
-      display: none !important;
-    }
+    #viewReport { display: block !important; }
+    .report-card { background: #ffffff !important; border: none !important; padding: 0 !important; }
+    .report-header { display: none !important; }
     .print-only-header {
-      display: block !important;
-      border-bottom: 2px solid #1b3b27;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
+      display: block !important; border-bottom: 2px solid #1b3b27;
+      padding-bottom: 10px; margin-bottom: 14px;
     }
-    .print-only-header h1 {
-      font-size: 15pt;
-      color: #13291b;
-      margin-bottom: 4px;
-    }
-    .print-only-header p {
-      font-size: 9.5pt;
-      color: #334155;
-    }
+    .print-only-header h1 { font-size: 14.5pt; color: #13291b; margin-bottom: 4px; }
+    .print-only-header p { font-size: 9.5pt; color: #334155; }
     .table-wrap {
-      background: #ffffff !important;
-      border: 1px solid #cbd5e1 !important;
-      border-radius: 4px !important;
-      overflow: visible !important;
-      max-height: none !important;
-      box-shadow: none !important;
+      background: #ffffff !important; border: 1px solid #cbd5e1 !important;
+      border-radius: 4px !important; overflow: visible !important;
+      max-height: none !important; box-shadow: none !important;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+    table { width: 100%; border-collapse: collapse; font-size: 9pt; }
     thead th, thead th.col-produto {
-      position: static !important;
-      box-shadow: none !important;
-      border-right: none !important;
-      background: #edf3ef !important;
-      color: #13291b !important;
-      border-bottom: 1.5px solid #2f6b43 !important;
-      padding: 7px 8px !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      position: static !important; box-shadow: none !important; border-right: none !important;
+      background: #edf3ef !important; color: #13291b !important;
+      border-bottom: 1.5px solid #2f6b43 !important; padding: 7px 8px !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
     td, td.col-produto {
-      position: static !important;
-      box-shadow: none !important;
-      border-right: none !important;
-      background: #ffffff !important;
-      color: #0f172a !important;
-      border-bottom: 1px solid #e2e8f0 !important;
-      padding: 6px 8px !important;
+      position: static !important; box-shadow: none !important; border-right: none !important;
+      background: #ffffff !important; color: #0f172a !important;
+      border-bottom: 1px solid #e2e8f0 !important; padding: 6px 8px !important;
     }
-    tr:nth-child(even) td, tr:nth-child(even) td.col-produto {
-      background: #f8faf9 !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    .deficit-cell {
-      color: #b91c1c !important;
-      font-weight: 800 !important;
-    }
+    .deficit-cell { color: #b91c1c !important; font-weight: 800 !important; }
   }
 </style>
 </head>
 <body>
-<div class="container">
+
+<!-- ==================== TELA DE LOGIN ==================== -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-emblem">
+        <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="29" stroke="#233d2c" stroke-width="1.6" stroke-dasharray="2 2"/>
+          <circle cx="32" cy="32" r="24" stroke="#233d2c" stroke-width="1"/>
+          <circle cx="32" cy="17" r="2.6" fill="#233d2c"/>
+          <path d="M23 23H41V27H34V32H39.5V35.5H34V47H29.5V27H23V23Z" fill="#233d2c"/>
+          <path d="M26 47H37" stroke="#233d2c" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="login-wordmark">FERREIRINHA</div>
+      <p class="login-sub">Gestão Multi-Unidades • Jardim Botânico • Méier • Gávea • Leblon</p>
+    </div>
+
+    <div id="loginError" class="login-error hidden">Perfil ou senha incorretos.</div>
+
+    <div class="form-group">
+      <label for="loginProfileSelect">Selecione seu Perfil de Acesso</label>
+      <select id="loginProfileSelect" class="form-control" onchange="onLoginProfileChange()"></select>
+    </div>
+
+    <div class="form-group">
+      <label for="loginPinInput">Senha / PIN de Acesso</label>
+      <input type="password" id="loginPinInput" class="form-control" placeholder="Digite a senha do perfil..." onkeydown="if(event.key==='Enter') handleLogin()" />
+    </div>
+
+    <button class="login-btn" onclick="handleLogin()">Entrar no Sistema</button>
+
+    <div class="quick-profiles">
+      <div class="quick-profiles-title">Acesso Rápido (Clique para preencher o perfil)</div>
+      <div class="quick-grid" id="quickLoginGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
+<div id="appContainer" class="container hidden">
   <header>
     <div class="brand-left">
-      <!-- Brasão Monograma Ferreirinha -->
       <div class="brand-emblem" title="Grupo Ferreirinha">
         <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
           <circle cx="32" cy="32" r="29" stroke="#233d2c" stroke-width="1.6" stroke-dasharray="2 2"/>
@@ -484,76 +680,97 @@
       <div class="brand-title-wrap">
         <div class="brand-top-line">
           <span class="brand-wordmark">FERREIRINHA</span>
-          <span class="unit-pill"><span class="unit-dot"></span> Jardim Botânico</span>
-          <span class="version-pill">v1.6</span>
+          <span class="unit-pill"><span class="unit-dot"></span> <span id="headerUnitLabel">Jardim Botânico</span></span>
+          <span class="role-badge role-adm" id="headerRoleBadge">Adm Geral</span>
         </div>
-        <p class="title-sub">Controle de Estoque & Compras • Contagem 03/12 + Pedido 04/12 • Chopp 50L & Fichas Técnicas de Drinks</p>
+        <p class="title-sub" id="headerSubtitle">Controle de Estoque & Compras • Rede Ferreirinha (4 Casas)</p>
       </div>
     </div>
 
     <div class="header-actions">
-      <label style="font-size:0.82rem;color:var(--muted);">Perfil Mínimo:</label>
-      <select id="profileSelect" onchange="changeProfile()">
-        <option value="cris">Padrão Cris / Bar (259 total)</option>
-        <option value="flavio">Padrão Flávio / Estoque (258 total)</option>
-      </select>
+      <div id="minProfileWrap" style="display:flex;align-items:center;gap:6px;">
+        <label style="font-size:0.8rem;color:var(--muted);">Padrão Mín.:</label>
+        <select id="profileSelect" onchange="changeMinProfile()">
+          <option value="cris">Cris / Bar</option>
+          <option value="flavio">Flávio / Estoque</option>
+        </select>
+      </div>
 
-      <label class="btn btn-sales" style="cursor:pointer;">
+      <label id="btnImportSales" class="btn btn-sales" style="cursor:pointer;">
         Importar Vendas (CSV/Excel)
         <input type="file" id="salesFileInput" accept=".csv,.xlsx,.xls" style="display:none;" onchange="handleSalesFile(event)" />
       </label>
 
       <button class="btn btn-pdf" onclick="downloadReportPDF()">Baixar Quadro Crítico (PDF)</button>
       <button class="btn" onclick="exportCSV()">Exportar CSV</button>
-      <button class="btn" onclick="exportJSON()">Backup</button>
-      <label class="btn" style="cursor:pointer;">
+      <button class="btn" onclick="exportJSON()">Backup Geral</button>
+      <label id="btnRestoreBackup" class="btn" style="cursor:pointer;">
         Restaurar Backup
         <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
       </label>
-      <button class="btn" onclick="resetData()">Restaurar Pedido 04/12</button>
+      <button id="btnResetHouse" class="btn" onclick="resetCurrentHouse()">Restaurar Unidade</button>
+      <button class="btn btn-logout" onclick="logout()">Sair / Trocar Perfil</button>
     </div>
   </header>
 
+  <!-- Barra de Seleção das 4 Casas + Consolidado -->
+  <div class="houses-bar">
+    <div class="houses-tabs" id="housesTabsContainer"></div>
+    <div style="font-size:0.79rem;color:var(--muted);" id="accessScopeInfo"></div>
+  </div>
+
+  <!-- Aviso de Modo Somente Leitura (Gerencial / Gerência Geral) -->
+  <div id="readonlyBanner" class="readonly-banner hidden">
+    <div>
+      <strong>Modo Visualização Gerencial (Somente Leitura):</strong> Seu perfil permite consultar todas as informações, relatórios e exportar PDF/CSV, mas não permite alterar contagens, compras, vendas ou fichas técnicas.
+    </div>
+    <span class="badge badge-warn">Bloqueado para Lançamentos</span>
+  </div>
+
+  <!-- KPIs -->
   <div class="kpis">
     <div class="kpi danger">
-      <div class="kpi-label">Itens Críticos (Ainda Faltam)</div>
-      <div class="kpi-value" id="kpiCritCount">22</div>
-      <div class="kpi-sub">Produtos com saldo negativo após pedido 04/12</div>
+      <div class="kpi-label" id="kpiCritLabel">Itens Críticos (Faltam)</div>
+      <div class="kpi-value" id="kpiCritCount">0</div>
+      <div class="kpi-sub" id="kpiCritSub">Produtos com saldo negativo</div>
     </div>
     <div class="kpi danger">
       <div class="kpi-label">Total a Comprar (Inteiro)</div>
-      <div class="kpi-value" id="kpiMissingTotal">36</div>
-      <div class="kpi-sub">Soma exata de caixas/unidades pendentes</div>
+      <div class="kpi-value" id="kpiMissingTotal">0</div>
+      <div class="kpi-sub" id="kpiMissingSub">Soma exata de caixas/unidades pendentes</div>
     </div>
     <div class="kpi warn">
       <div class="kpi-label">Itens no Limite (Saldo = 0)</div>
-      <div class="kpi-value" id="kpiLimitCount">31</div>
+      <div class="kpi-value" id="kpiLimitCount">0</div>
       <div class="kpi-sub">Cobertos exatamente no mínimo</div>
     </div>
     <div class="kpi ok">
       <div class="kpi-label">Itens Abastecidos (Saldo &gt; 0)</div>
-      <div class="kpi-value" id="kpiOkCount">23</div>
-      <div class="kpi-sub">Com margem positiva para o fim de semana</div>
+      <div class="kpi-value" id="kpiOkCount">0</div>
+      <div class="kpi-sub">Com margem positiva</div>
     </div>
   </div>
 
+  <!-- Abas -->
   <div class="tabs">
-    <button class="tab-btn active" id="tabBtnReport" onclick="switchTab('report')">Relatório Gerencial (22 Itens Críticos)</button>
+    <button class="tab-btn active" id="tabBtnReport" onclick="switchTab('report')">Relatório Gerencial</button>
     <button class="tab-btn" id="tabBtnTable" onclick="switchTab('table')">Planilha Operacional (76 Itens)</button>
-    <button class="tab-btn" id="tabBtnRecipes" onclick="switchTab('recipes')">Fichas Técnicas de Drinks (Compostos)</button>
+    <button class="tab-btn" id="tabBtnRecipes" onclick="switchTab('recipes')">Fichas Técnicas de Drinks</button>
+    <button class="tab-btn hidden" id="tabBtnUsers" onclick="switchTab('users')">Acessos & Senhas (10 Perfis)</button>
   </div>
 
+  <!-- ABA 1: RELATÓRIO GERENCIAL -->
   <div id="viewReport">
     <div class="report-card">
       <div class="print-only-header">
-        <h1>FERREIRINHA — Relatório Gerencial de Reposição (Pós-Pedido 04/12)</h1>
-        <p id="printMetaInfo">Unidade: Jardim Botânico • Gerado automaticamente pelo Controle de Estoque</p>
+        <h1 id="printTitle">FERREIRINHA — Relatório Gerencial de Reposição</h1>
+        <p id="printMetaInfo">Gerado automaticamente pelo Controle de Estoque Multi-Unidades</p>
       </div>
 
       <div class="report-header">
         <div>
-          <h2 style="font-size:1.15rem;color:var(--cream-strong);">Quadro Detalhado — Itens Críticos Pendentes (Pós-Pedido 04/12)</h2>
-          <p style="font-size:0.85rem;color:var(--muted);">Spaten 2 cx • Puro Gold 20 cx • Cápsulas de café ajustadas para CX (10un)</p>
+          <h2 style="font-size:1.15rem;color:var(--cream-strong);" id="reportHeading">Quadro Detalhado — Itens Críticos Pendentes</h2>
+          <p style="font-size:0.84rem;color:var(--muted);" id="reportSubheading">Resumo operacional de reposição da unidade</p>
         </div>
         <div class="report-actions">
           <button class="btn btn-pdf" onclick="downloadReportPDF()">Baixar PDF (Gerência)</button>
@@ -563,19 +780,7 @@
 
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Categoria</th>
-              <th class="col-produto">Produto</th>
-              <th class="num">Contagem 03/12</th>
-              <th class="num">Equiv. Inteiro</th>
-              <th class="num">Compra 04/12</th>
-              <th class="num">Total Disp.</th>
-              <th class="num">Mínimo</th>
-              <th class="num">Falta Comprar</th>
-              <th>Unidade</th>
-            </tr>
-          </thead>
+          <thead id="reportTableHead"></thead>
           <tbody id="reportTableBody"></tbody>
         </table>
       </div>
@@ -584,6 +789,7 @@
     </div>
   </div>
 
+  <!-- ABA 2: PLANILHA OPERACIONAL -->
   <div id="viewTable" class="hidden">
     <div class="filters">
       <input type="text" id="searchInput" placeholder="Buscar produto..." oninput="render()" style="min-width:240px;" />
@@ -600,34 +806,21 @@
 
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Categoria</th>
-            <th class="col-produto">Produto</th>
-            <th class="center">Unid. Mín.</th>
-            <th class="num">Contagem (UN)</th>
-            <th class="num">Fator Cx</th>
-            <th class="num">Equiv. cx/un (Int.)</th>
-            <th class="num">Compras (cx/un)</th>
-            <th class="num">Total Disp.</th>
-            <th class="num">Mínimo</th>
-            <th class="num">Saldo</th>
-            <th class="center">Status / Ação</th>
-          </tr>
-        </thead>
+        <thead id="opTableHead"></thead>
         <tbody id="tableBody"></tbody>
       </table>
     </div>
   </div>
 
+  <!-- ABA 3: FICHAS TÉCNICAS DE DRINKS -->
   <div id="viewRecipes" class="hidden">
     <div class="report-card">
       <div class="report-header">
         <div>
-          <h2 style="font-size:1.15rem;color:var(--cream-strong);">Fichas Técnicas de Drinks (Baixa Simultânea Multi-Ingredientes)</h2>
-          <p style="font-size:0.85rem;color:var(--muted);">Quando um drink composto é vendido no PDV, o sistema abate automaticamente cada ingrediente configurado abaixo (ex.: <strong>Aperol Spritz</strong> abate <code>0,1333 Aperol</code> + <code>0,2000 Espumante Alud Brut</code>, sem água com gás).</p>
+          <h2 style="font-size:1.15rem;color:var(--cream-strong);">Fichas Técnicas de Drinks (Padrão Rede Ferreirinha)</h2>
+          <p style="font-size:0.84rem;color:var(--muted);">Quando um drink composto é vendido no PDV, o sistema abate automaticamente cada ingrediente configurado abaixo na unidade selecionada.</p>
         </div>
-        <div class="report-actions">
+        <div class="report-actions" id="recipesAdminActions">
           <button class="btn btn-primary" onclick="addNewRecipe()">+ Novo Drink / Ficha Técnica</button>
           <button class="btn" onclick="resetRecipes()">Restaurar Fichas Padrão</button>
         </div>
@@ -651,8 +844,39 @@
     </div>
   </div>
 
+  <!-- ABA 4: GESTÃO DE ACESSOS E SENHAS (SOMENTE ADM GERAL) -->
+  <div id="viewUsers" class="hidden">
+    <div class="report-card">
+      <div class="report-header">
+        <div>
+          <h2 style="font-size:1.15rem;color:var(--cream-strong);">Perfis de Acesso & Senhas da Rede Ferreirinha</h2>
+          <p style="font-size:0.84rem;color:var(--muted);">Gerencie as senhas (PINs) dos 10 perfis: 4 Gerentes Locais, 1 Gerência Geral, 4 Administradores Locais e 1 Adm Geral.</p>
+        </div>
+        <div class="report-actions">
+          <button class="btn" onclick="resetUserPins()">Restaurar Senhas Padrão</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Perfil</th>
+              <th>Nível / Permissão</th>
+              <th>Casas Liberadas</th>
+              <th>Pode Fazer Lançamentos?</th>
+              <th>Senha / PIN Atual</th>
+              <th>Alterar Senha</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <footer class="brand-footer">
-    Grupo Ferreirinha • Gestão Operacional de Estoque & Compras — Filial Jardim Botânico
+    Grupo Ferreirinha • Sistema Multi-Unidades (Jardim Botânico • Méier • Gávea • Leblon)
   </footer>
 </div>
 
@@ -661,17 +885,17 @@
   <div class="modal">
     <div class="modal-header">
       <div>
-        <h2>Baixa Automática de Vendas (CSV / Excel)</h2>
+        <h2 id="salesModalTitle">Baixa Automática de Vendas (CSV / Excel)</h2>
         <p id="salesFileName" style="font-size:0.82rem;color:var(--muted);margin-top:2px;"></p>
       </div>
       <button class="btn" onclick="closeSalesModal()">Fechar</button>
     </div>
     <div class="modal-body">
       <div class="info-banner">
-        <strong>Regras de baixa aplicadas automaticamente:</strong><br/>
-        • <strong>Fichas Técnicas de Drinks:</strong> Itens como <em>Gin Tônica</em> ou <em>Aperol Spritz</em> dão baixa simultânea em todos os insumos da receita (ex.: <code>0,1333 Aperol + 0,2000 Espumante</code>, sem água com gás).<br/>
-        • <strong>Chopp Brahma Barril (50L):</strong> <strong>300ml</strong> abate <code>0,006 barril</code> por copo; <strong>500ml</strong> abate <code>0,010 barril</code> por copo.<br/>
-        • <strong>Produtos diretos (Garrafas / Latas / Long Necks):</strong> Abatem <code>1 un</code> por unidade vendida (ou o fator que você ajustar). Os vínculos ficam salvos automaticamente.
+        <strong>Regras de baixa aplicadas automaticamente na unidade ativa (<span id="salesModalHouseName"></span>):</strong><br/>
+        • <strong>Leitura Inteligente & Memória:</strong> A aba e as colunas de Produto e Quantidade são detectadas automaticamente (ignorando colunas de valor como <em>Total Item</em>) e memorizadas.<br/>
+        • <strong>Fichas Técnicas de Drinks:</strong> Itens como <em>Gin Tônica</em> ou <em>Aperol Spritz</em> dão baixa simultânea em todos os insumos da receita.<br/>
+        • <strong>Chopp Brahma Barril (50L):</strong> <strong>300ml</strong> abate <code>0,006 barril</code> por copo; <strong>500ml</strong> abate <code>0,010 barril</code> por copo.
       </div>
 
       <div class="col-selectors">
@@ -707,7 +931,7 @@
     </div>
     <div class="modal-footer">
       <div style="font-size:0.82rem;color:var(--muted);">
-        Dica: Você pode criar ou editar receitas na aba <strong>Fichas Técnicas de Drinks</strong> antes de importar.
+        Os vínculos criados ficam salvos automaticamente para as próximas importações.
       </div>
       <div style="display:flex;gap:10px;">
         <button class="btn" onclick="closeSalesModal()">Cancelar</button>
@@ -720,18 +944,71 @@
 <div class="toast" id="toast">Ação concluída!</div>
 
 <script>
-const INITIAL_DATA = [{"id": 1, "categoria": "GINS", "produto": "GIN BEEFEATER", "unidadeMin": "UN", "minCris": 7, "minFlavio": 6, "fator": 1, "contagemUn": 4.5, "comprasCx": 2}, {"id": 2, "categoria": "GINS", "produto": "GIN MARINA", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 6, "comprasCx": 2}, {"id": 3, "categoria": "GINS", "produto": "GIN HENDRICKS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 4, "categoria": "GINS", "produto": "GIN BEEFEATER PINK", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 5, "categoria": "VODKAS", "produto": "VODKA ABSOLUT ELYX", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 6, "categoria": "VODKAS", "produto": "VODKA ABSOLUT NATURAL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 8, "comprasCx": 0}, {"id": 7, "categoria": "VODKAS", "produto": "VODKA SMIRNOFF", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 12.5, "comprasCx": 0}, {"id": 8, "categoria": "CACHAÇAS", "produto": "CACHAÇA JOIA DA SERRA", "unidadeMin": "UN", "minCris": 4, "minFlavio": 4, "fator": 1, "contagemUn": 3, "comprasCx": 2}, {"id": 9, "categoria": "CACHAÇAS", "produto": "CACHAÇA SALINAS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 10, "categoria": "BITTERS", "produto": "CAMPARI", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 11, "categoria": "BITTERS", "produto": "APEROL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 7, "fator": 1, "contagemUn": 3, "comprasCx": 4}, {"id": 12, "categoria": "BITTERS", "produto": "ANGOSTURA AROMATIC", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 4, "comprasCx": 0}, {"id": 13, "categoria": "BITTERS", "produto": "ANGOSTURA ORANGE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 14, "categoria": "SAQUE", "produto": "SAKE AZUMA KIRIN SOFT", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 15, "categoria": "RUM", "produto": "RUM MALIBU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 16, "categoria": "RUM", "produto": "RUM BACARDI CARTA BLANCA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 17, "categoria": "BRANDY", "produto": "DOMECQ", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 18, "categoria": "LICORES", "produto": "LICOR 43 DIEGO ZAMORA", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 19, "categoria": "LICORES", "produto": "LICOR DON LUIZ", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1}, {"id": 20, "categoria": "LICORES", "produto": "LICOR COINTREAU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 21, "categoria": "LICORES", "produto": "LICOR BALLENA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3, "comprasCx": 0}, {"id": 22, "categoria": "LICORES", "produto": "LICOR CURAÇAU TRIPLE SEC FINO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 23, "categoria": "LICORES", "produto": "LICOR FIREBALL", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 24, "categoria": "LICORES", "produto": "LICOR DRAMBUIE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 25, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO SILVER", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 26, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO GOLD", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 27, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 8 ANOS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0.5, "comprasCx": 0}, {"id": 28, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 29, "categoria": "WHISKYS", "produto": "WHISKY JAMESON 750ML", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1}, {"id": 30, "categoria": "WHISKYS", "produto": "WHISKY JIM BEAM WHITE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 31, "categoria": "WHISKYS", "produto": "WHISKY CHIVAS 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 32, "categoria": "VERMOUTH", "produto": "VERMOUTH CINZANO ROSSO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 33, "categoria": "VERMOUTH", "produto": "VERMOUTH MARTINI EXTRA DRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 34, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 TANGERINA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 35, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MARACUJA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3.5, "comprasCx": 0}, {"id": 36, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MORANGO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 37, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MAÇA VERDE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 38, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 CRAMBERRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0, "comprasCx": 1}, {"id": 39, "categoria": "SOFT", "produto": "AGUA COM GAS", "unidadeMin": "CX (12un)", "minCris": 10, "minFlavio": 10, "fator": 12, "contagemUn": 156, "comprasCx": 0}, {"id": 40, "categoria": "SOFT", "produto": "AGUA SEM GAS", "unidadeMin": "CX (12un)", "minCris": 20, "minFlavio": 20, "fator": 12, "contagemUn": 180, "comprasCx": 0}, {"id": 41, "categoria": "SOFT", "produto": "COCA COLA", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 70, "comprasCx": 0}, {"id": 42, "categoria": "SOFT", "produto": "COCA ZERO", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 46, "comprasCx": 0}, {"id": 43, "categoria": "SOFT", "produto": "GUARANA", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 23, "comprasCx": 0}, {"id": 44, "categoria": "SOFT", "produto": "GUARANA ZERO", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 14, "comprasCx": 0}, {"id": 45, "categoria": "SOFT", "produto": "SUKITA UVA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 17, "comprasCx": 0}, {"id": 46, "categoria": "SOFT", "produto": "SUKITA LARANJA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 8, "comprasCx": 0}, {"id": 47, "categoria": "SOFT", "produto": "TONICA", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 43, "comprasCx": 0}, {"id": 48, "categoria": "SOFT", "produto": "TONICA ZERO", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 51, "comprasCx": 0}, {"id": 49, "categoria": "SOFT", "produto": "SODA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 6, "comprasCx": 0}, {"id": 50, "categoria": "SOFT", "produto": "SODA ZERO", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 0, "comprasCx": 0}, {"id": 51, "categoria": "SOFT", "produto": "H2OH", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 18, "comprasCx": 0}, {"id": 52, "categoria": "SOFT", "produto": "PEPSI", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 14, "comprasCx": 0}, {"id": 53, "categoria": "SOFT", "produto": "PEPSI BLACK", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 22, "comprasCx": 0}, {"id": 54, "categoria": "SOFT", "produto": "RED BULL TRADICIONAL", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 73, "comprasCx": 0}, {"id": 55, "categoria": "SOFT", "produto": "REDBULL FRUTAS VERMELHAS SUGARFREE", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 26, "comprasCx": 0}, {"id": 56, "categoria": "SOFT", "produto": "REDBULL MARACUJA E MELÃO", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 14, "comprasCx": 0}, {"id": 57, "categoria": "SOFT", "produto": "RED BULL MELANCIA", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 44, "comprasCx": 0}, {"id": 58, "categoria": "SOFT", "produto": "RED BULL TROPICAL", "unidadeMin": "CX (24un)", "minCris": 3, "minFlavio": 2, "fator": 24, "contagemUn": 86, "comprasCx": 0}, {"id": 59, "categoria": "SOFT", "produto": "RED BULL SUGAR FREE", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 24, "comprasCx": 0}, {"id": 60, "categoria": "SOFT", "produto": "CAPSULA CAFÉ CERRADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 90, "comprasCx": 0}, {"id": 61, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DARK", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 60, "comprasCx": 0}, {"id": 62, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DESCAFEINADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 20, "comprasCx": 0}, {"id": 63, "categoria": "CERVEJAS", "produto": "STELLA ARTOIS", "unidadeMin": "CX (24un)", "minCris": 5, "minFlavio": 5, "fator": 24, "contagemUn": 120, "comprasCx": 0}, {"id": 64, "categoria": "CERVEJAS", "produto": "STELLA PURO GOLD", "unidadeMin": "CX (24un)", "minCris": 40, "minFlavio": 40, "fator": 24, "contagemUn": 360, "comprasCx": 20}, {"id": 65, "categoria": "CERVEJAS", "produto": "CORONA", "unidadeMin": "CX (24un)", "minCris": 25, "minFlavio": 25, "fator": 24, "contagemUn": 288, "comprasCx": 15}, {"id": 66, "categoria": "CERVEJAS", "produto": "MICHELOB", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 2, "comprasCx": 2}, {"id": 67, "categoria": "CERVEJAS", "produto": "SPATEN", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 0, "comprasCx": 2}, {"id": 68, "categoria": "CERVEJAS", "produto": "CORONA ZERO", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 62, "comprasCx": 0}, {"id": 69, "categoria": "CERVEJAS", "produto": "CHOPP BRAHMA BARRIL", "unidadeMin": "UN (BARRIL)", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 3, "comprasCx": 1}, {"id": 70, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD ROSE", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 4, "comprasCx": 2}, {"id": 71, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD BRUT", "unidadeMin": "UN", "minCris": 12, "minFlavio": 12, "fator": 1, "contagemUn": 9, "comprasCx": 0}, {"id": 72, "categoria": "CERVEJA 600ML", "produto": "STELLA ARTOIS 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 38, "comprasCx": 0}, {"id": 73, "categoria": "CERVEJA 600ML", "produto": "ORIGINAL 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 29, "comprasCx": 0}, {"id": 74, "categoria": "CERVEJA 600ML", "produto": "CORONA 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 13, "comprasCx": 0}, {"id": 75, "categoria": "CERVEJA 600ML", "produto": "SPATEN 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 10, "comprasCx": 0}, {"id": 76, "categoria": "CERVEJA 600ML", "produto": "STELLA PURO GOLD 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 31, "comprasCx": 0}];
-const DEFAULT_RECIPES = [{"id": "rec_gin_tonica", "name": "GIN TÔNICA", "keywords": ["GIN TONICA", "GT TRADICIONAL"], "ingredients": [{"itemId": 1, "factor": 0.0667}, {"itemId": 47, "factor": 1}]}, {"id": "rec_gin_tonica_zero", "name": "GIN TÔNICA ZERO", "keywords": ["GIN TONICA ZERO", "GT ZERO"], "ingredients": [{"itemId": 1, "factor": 0.0667}, {"itemId": 48, "factor": 1}]}, {"id": "rec_gin_pink_tonica", "name": "GIN BEEFEATER PINK TÔNICA", "keywords": ["GIN PINK", "BEEFEATER PINK TONICA"], "ingredients": [{"itemId": 4, "factor": 0.0667}, {"itemId": 47, "factor": 1}]}, {"id": "rec_aperol_spritz", "name": "APEROL SPRITZ", "keywords": ["APEROL SPRITZ", "SPRITZ APEROL"], "ingredients": [{"itemId": 11, "factor": 0.1333}, {"itemId": 71, "factor": 0.2}]}, {"id": "rec_caipivodka_smirnoff", "name": "CAIPIVODKA SMIRNOFF", "keywords": ["CAIPIVODKA SMIRNOFF", "CAIPIRINHA SMIRNOFF"], "ingredients": [{"itemId": 7, "factor": 0.0667}]}, {"id": "rec_caipivodka_absolut", "name": "CAIPIVODKA ABSOLUT", "keywords": ["CAIPIVODKA ABSOLUT", "CAIPIRINHA ABSOLUT"], "ingredients": [{"itemId": 6, "factor": 0.0667}]}, {"id": "rec_caipirinha_cachaca", "name": "CAIPIRINHA CACHAÇA", "keywords": ["CAIPIRINHA", "CAIPIRINHA JOIA"], "ingredients": [{"itemId": 8, "factor": 0.0667}]}, {"id": "rec_fitzgerald", "name": "FITZGERALD", "keywords": ["FITZGERALD"], "ingredients": [{"itemId": 1, "factor": 0.0667}, {"itemId": 12, "factor": 0.01}]}, {"id": "rec_negroni", "name": "NEGRONI", "keywords": ["NEGRONI"], "ingredients": [{"itemId": 1, "factor": 0.04}, {"itemId": 10, "factor": 0.04}, {"itemId": 32, "factor": 0.04}]}];
-const STORAGE_KEY = 'estoque_jb_v15_ferreirinha';
+/* ==================== CATÁLOGO BASE & DADOS INICIAIS ==================== */
+const JB_INITIAL_DATA = [{"id": 1, "categoria": "GINS", "produto": "GIN BEEFEATER", "unidadeMin": "UN", "minCris": 7, "minFlavio": 6, "fator": 1, "contagemUn": 4.5, "comprasCx": 2}, {"id": 2, "categoria": "GINS", "produto": "GIN MARINA", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 6, "comprasCx": 2}, {"id": 3, "categoria": "GINS", "produto": "GIN HENDRICKS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 4, "categoria": "GINS", "produto": "GIN BEEFEATER PINK", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 5, "categoria": "VODKAS", "produto": "VODKA ABSOLUT ELYX", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 6, "categoria": "VODKAS", "produto": "VODKA ABSOLUT NATURAL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 8, "comprasCx": 0}, {"id": 7, "categoria": "VODKAS", "produto": "VODKA SMIRNOFF", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 12.5, "comprasCx": 0}, {"id": 8, "categoria": "CACHAÇAS", "produto": "CACHAÇA JOIA DA SERRA", "unidadeMin": "UN", "minCris": 4, "minFlavio": 4, "fator": 1, "contagemUn": 3, "comprasCx": 2}, {"id": 9, "categoria": "CACHAÇAS", "produto": "CACHAÇA SALINAS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 10, "categoria": "BITTERS", "produto": "CAMPARI", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 11, "categoria": "BITTERS", "produto": "APEROL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 7, "fator": 1, "contagemUn": 3, "comprasCx": 4}, {"id": 12, "categoria": "BITTERS", "produto": "ANGOSTURA AROMATIC", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 4, "comprasCx": 0}, {"id": 13, "categoria": "BITTERS", "produto": "ANGOSTURA ORANGE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 14, "categoria": "SAQUE", "produto": "SAKE AZUMA KIRIN SOFT", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 15, "categoria": "RUM", "produto": "RUM MALIBU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 16, "categoria": "RUM", "produto": "RUM BACARDI CARTA BLANCA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 17, "categoria": "BRANDY", "produto": "DOMECQ", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 18, "categoria": "LICORES", "produto": "LICOR 43 DIEGO ZAMORA", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 19, "categoria": "LICORES", "produto": "LICOR DON LUIZ", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1}, {"id": 20, "categoria": "LICORES", "produto": "LICOR COINTREAU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 21, "categoria": "LICORES", "produto": "LICOR BALLENA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3, "comprasCx": 0}, {"id": 22, "categoria": "LICORES", "produto": "LICOR CURAÇAU TRIPLE SEC FINO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 23, "categoria": "LICORES", "produto": "LICOR FIREBALL", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 24, "categoria": "LICORES", "produto": "LICOR DRAMBUIE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 25, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO SILVER", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 26, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO GOLD", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 27, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 8 ANOS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0.5, "comprasCx": 0}, {"id": 28, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 29, "categoria": "WHISKYS", "produto": "WHISKY JAMESON 750ML", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1}, {"id": 30, "categoria": "WHISKYS", "produto": "WHISKY JIM BEAM WHITE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 31, "categoria": "WHISKYS", "produto": "WHISKY CHIVAS 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 32, "categoria": "VERMOUTH", "produto": "VERMOUTH CINZANO ROSSO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 33, "categoria": "VERMOUTH", "produto": "VERMOUTH MARTINI EXTRA DRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 34, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 TANGERINA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 35, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MARACUJA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3.5, "comprasCx": 0}, {"id": 36, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MORANGO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 37, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MAÇA VERDE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 38, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 CRAMBERRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0, "comprasCx": 1}, {"id": 39, "categoria": "SOFT", "produto": "AGUA COM GAS", "unidadeMin": "CX (12un)", "minCris": 10, "minFlavio": 10, "fator": 12, "contagemUn": 156, "comprasCx": 0}, {"id": 40, "categoria": "SOFT", "produto": "AGUA SEM GAS", "unidadeMin": "CX (12un)", "minCris": 20, "minFlavio": 20, "fator": 12, "contagemUn": 180, "comprasCx": 0}, {"id": 41, "categoria": "SOFT", "produto": "COCA COLA", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 70, "comprasCx": 0}, {"id": 42, "categoria": "SOFT", "produto": "COCA ZERO", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 46, "comprasCx": 0}, {"id": 43, "categoria": "SOFT", "produto": "GUARANA", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 23, "comprasCx": 0}, {"id": 44, "categoria": "SOFT", "produto": "GUARANA ZERO", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 14, "comprasCx": 0}, {"id": 45, "categoria": "SOFT", "produto": "SUKITA UVA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 17, "comprasCx": 0}, {"id": 46, "categoria": "SOFT", "produto": "SUKITA LARANJA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 8, "comprasCx": 0}, {"id": 47, "categoria": "SOFT", "produto": "TONICA", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 43, "comprasCx": 0}, {"id": 48, "categoria": "SOFT", "produto": "TONICA ZERO", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 51, "comprasCx": 0}, {"id": 49, "categoria": "SOFT", "produto": "SODA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 6, "comprasCx": 0}, {"id": 50, "categoria": "SOFT", "produto": "SODA ZERO", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 0, "comprasCx": 0}, {"id": 51, "categoria": "SOFT", "produto": "H2OH", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 18, "comprasCx": 0}, {"id": 52, "categoria": "SOFT", "produto": "PEPSI", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 14, "comprasCx": 0}, {"id": 53, "categoria": "SOFT", "produto": "PEPSI BLACK", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 22, "comprasCx": 0}, {"id": 54, "categoria": "SOFT", "produto": "RED BULL TRADICIONAL", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 73, "comprasCx": 0}, {"id": 55, "categoria": "SOFT", "produto": "REDBULL FRUTAS VERMELHAS SUGARFREE", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 26, "comprasCx": 0}, {"id": 56, "categoria": "SOFT", "produto": "REDBULL MARACUJA E MELÃO", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 14, "comprasCx": 0}, {"id": 57, "categoria": "SOFT", "produto": "RED BULL MELANCIA", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 44, "comprasCx": 0}, {"id": 58, "categoria": "SOFT", "produto": "RED BULL TROPICAL", "unidadeMin": "CX (24un)", "minCris": 3, "minFlavio": 2, "fator": 24, "contagemUn": 86, "comprasCx": 0}, {"id": 59, "categoria": "SOFT", "produto": "RED BULL SUGAR FREE", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 24, "comprasCx": 0}, {"id": 60, "categoria": "SOFT", "produto": "CAPSULA CAFÉ CERRADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 90, "comprasCx": 0}, {"id": 61, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DARK", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 60, "comprasCx": 0}, {"id": 62, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DESCAFEINADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 20, "comprasCx": 0}, {"id": 63, "categoria": "CERVEJAS", "produto": "STELLA ARTOIS", "unidadeMin": "CX (24un)", "minCris": 5, "minFlavio": 5, "fator": 24, "contagemUn": 120, "comprasCx": 0}, {"id": 64, "categoria": "CERVEJAS", "produto": "STELLA PURO GOLD", "unidadeMin": "CX (24un)", "minCris": 40, "minFlavio": 40, "fator": 24, "contagemUn": 360, "comprasCx": 20}, {"id": 65, "categoria": "CERVEJAS", "produto": "CORONA", "unidadeMin": "CX (24un)", "minCris": 25, "minFlavio": 25, "fator": 24, "contagemUn": 288, "comprasCx": 15}, {"id": 66, "categoria": "CERVEJAS", "produto": "MICHELOB", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 2, "comprasCx": 2}, {"id": 67, "categoria": "CERVEJAS", "produto": "SPATEN", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 0, "comprasCx": 2}, {"id": 68, "categoria": "CERVEJAS", "produto": "CORONA ZERO", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 62, "comprasCx": 0}, {"id": 69, "categoria": "CERVEJAS", "produto": "CHOPP BRAHMA BARRIL", "unidadeMin": "UN (BARRIL)", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 3, "comprasCx": 1}, {"id": 70, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD ROSE", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 4, "comprasCx": 2}, {"id": 71, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD BRUT", "unidadeMin": "UN", "minCris": 12, "minFlavio": 12, "fator": 1, "contagemUn": 9, "comprasCx": 0}, {"id": 72, "categoria": "CERVEJA 600ML", "produto": "STELLA ARTOIS 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 38, "comprasCx": 0}, {"id": 73, "categoria": "CERVEJA 600ML", "produto": "ORIGINAL 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 29, "comprasCx": 0}, {"id": 74, "categoria": "CERVEJA 600ML", "produto": "CORONA 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 13, "comprasCx": 0}, {"id": 75, "categoria": "CERVEJA 600ML", "produto": "SPATEN 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 10, "comprasCx": 0}, {"id": 76, "categoria": "CERVEJA 600ML", "produto": "STELLA PURO GOLD 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 31, "comprasCx": 0}];
+
+function buildEmptyHouseData() {
+  return JB_INITIAL_DATA.map(it => ({
+    ...it,
+    minCris: 0,
+    minFlavio: 0,
+    contagemUn: 0,
+    comprasCx: 0
+  }));
+}
+
+const DEFAULT_RECIPES = [
+  {"id": "rec_gin_tonica", "name": "GIN TÔNICA", "keywords": ["GIN TONICA", "GT TRADICIONAL"], "ingredients": [{"itemId": 1, "factor": 0.0667}, {"itemId": 47, "factor": 1}]},
+  {"id": "rec_gin_tonica_zero", "name": "GIN TÔNICA ZERO", "keywords": ["GIN TONICA ZERO", "GT ZERO"], "ingredients": [{"itemId": 1, "factor": 0.0667}, {"itemId": 48, "factor": 1}]},
+  {"id": "rec_gin_pink_tonica", "name": "GIN BEEFEATER PINK TÔNICA", "keywords": ["GIN PINK", "BEEFEATER PINK TONICA"], "ingredients": [{"itemId": 4, "factor": 0.0667}, {"itemId": 47, "factor": 1}]},
+  {"id": "rec_aperol_spritz", "name": "APEROL SPRITZ", "keywords": ["APEROL SPRITZ", "SPRITZ APEROL"], "ingredients": [{"itemId": 11, "factor": 0.1333}, {"itemId": 71, "factor": 0.2}]},
+  {"id": "rec_caipivodka_smirnoff", "name": "CAIPIVODKA SMIRNOFF", "keywords": ["CAIPIVODKA SMIRNOFF", "CAIPIRINHA SMIRNOFF"], "ingredients": [{"itemId": 7, "factor": 0.0667}]},
+  {"id": "rec_caipivodka_absolut", "name": "CAIPIVODKA ABSOLUT", "keywords": ["CAIPIVODKA ABSOLUT", "CAIPIRINHA ABSOLUT"], "ingredients": [{"itemId": 6, "factor": 0.0667}]},
+  {"id": "rec_caipirinha_cachaca", "name": "CAIPIRINHA CACHAÇA", "keywords": ["CAIPIRINHA", "CAIPIRINHA JOIA"], "ingredients": [{"itemId": 8, "factor": 0.0667}]},
+  {"id": "rec_fitzgerald", "name": "FITZGERALD", "keywords": ["FITZGERALD"], "ingredients": [{"itemId": 1, "factor": 0.0667}, {"itemId": 12, "factor": 0.01}]},
+  {"id": "rec_negroni", "name": "NEGRONI", "keywords": ["NEGRONI"], "ingredients": [{"itemId": 1, "factor": 0.04}, {"itemId": 10, "factor": 0.04}, {"itemId": 32, "factor": 0.04}]}
+];
+
+/* ==================== DEFINIÇÃO DAS 4 CASAS & 10 PERFIS DE ACESSO ==================== */
+const HOUSES = [
+  { id: 'jb', name: 'Jardim Botânico', short: 'JB' },
+  { id: 'meier', name: 'Méier', short: 'Méier' },
+  { id: 'gavea', name: 'Gávea', short: 'Gávea' },
+  { id: 'leblon', name: 'Leblon', short: 'Leblon' }
+];
+
+const DEFAULT_ACCESS_PROFILES = [
+  { id: 'adm_geral', label: 'Adm Geral (Todas as Casas)', roleType: 'ADM_GERAL', houses: ['jb', 'meier', 'gavea', 'leblon'], canEdit: true, isGeneral: true, defaultPin: '9000' },
+  { id: 'ger_geral', label: 'Gerência Geral (Todas as Casas)', roleType: 'GER_GERAL', houses: ['jb', 'meier', 'gavea', 'leblon'], canEdit: false, isGeneral: true, defaultPin: '8000' },
+  { id: 'adm_jb', label: 'Adm — Jardim Botânico', roleType: 'ADM_LOCAL', houses: ['jb'], canEdit: true, isGeneral: false, defaultPin: '1001' },
+  { id: 'ger_jb', label: 'Gerencial — Jardim Botânico', roleType: 'GER_LOCAL', houses: ['jb'], canEdit: false, isGeneral: false, defaultPin: '2001' },
+  { id: 'adm_meier', label: 'Adm — Méier', roleType: 'ADM_LOCAL', houses: ['meier'], canEdit: true, isGeneral: false, defaultPin: '1002' },
+  { id: 'ger_meier', label: 'Gerencial — Méier', roleType: 'GER_LOCAL', houses: ['meier'], canEdit: false, isGeneral: false, defaultPin: '2002' },
+  { id: 'adm_gavea', label: 'Adm — Gávea', roleType: 'ADM_LOCAL', houses: ['gavea'], canEdit: true, isGeneral: false, defaultPin: '1003' },
+  { id: 'ger_gavea', label: 'Gerencial — Gávea', roleType: 'GER_LOCAL', houses: ['gavea'], canEdit: false, isGeneral: false, defaultPin: '2003' },
+  { id: 'adm_leblon', label: 'Adm — Leblon', roleType: 'ADM_LOCAL', houses: ['leblon'], canEdit: true, isGeneral: false, defaultPin: '1004' },
+  { id: 'ger_leblon', label: 'Gerencial — Leblon', roleType: 'GER_LOCAL', houses: ['leblon'], canEdit: false, isGeneral: false, defaultPin: '2004' }
+];
+
+const MULTI_STORAGE_KEY = 'estoque_ferreirinha_multi_v20';
 const ALIAS_STORAGE_KEY = 'estoque_jb_sales_aliases_v2';
 const RECIPES_STORAGE_KEY = 'estoque_jb_recipes_v1';
 const COL_PREFS_STORAGE_KEY = 'estoque_jb_col_prefs_v1';
+const PINS_STORAGE_KEY = 'estoque_ferreirinha_pins_v20';
+const SESSION_KEY = 'estoque_ferreirinha_session_v20';
 
-let state = {
-  profile: 'cris',
-  items: JSON.parse(JSON.stringify(INITIAL_DATA))
+let appState = {
+  houses: {
+    jb: { minProfile: 'cris', items: JSON.parse(JSON.stringify(JB_INITIAL_DATA)) },
+    meier: { minProfile: 'cris', items: buildEmptyHouseData() },
+    gavea: { minProfile: 'cris', items: buildEmptyHouseData() },
+    leblon: { minProfile: 'cris', items: buildEmptyHouseData() }
+  }
 };
 
+let customPins = {};
+let currentUser = null;
+let selectedHouseId = 'jb'; // 'jb' | 'meier' | 'gavea' | 'leblon' | 'all'
 let savedAliases = {};
 let recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
 
@@ -740,17 +1017,39 @@ let currentSheetRows = [];
 let currentHeaders = [];
 let previewLines = [];
 
-function loadState() {
+/* ==================== INICIALIZAÇÃO & PERSISTÊNCIA ==================== */
+function loadAllData() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-      || localStorage.getItem('estoque_jb_v14_recipes_chopp50l')
-      || localStorage.getItem('estoque_jb_v13_sales_chopp50l');
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed && Array.isArray(parsed.items) && parsed.items.length === INITIAL_DATA.length) {
-        state = parsed;
+    const savedMulti = localStorage.getItem(MULTI_STORAGE_KEY);
+    if (savedMulti) {
+      const parsed = JSON.parse(savedMulti);
+      if (parsed && parsed.houses) {
+        HOUSES.forEach(h => {
+          if (parsed.houses[h.id] && Array.isArray(parsed.houses[h.id].items) && parsed.houses[h.id].items.length === JB_INITIAL_DATA.length) {
+            appState.houses[h.id] = parsed.houses[h.id];
+          }
+        });
       }
+    } else {
+      // Migrar dados existentes do Jardim Botânico (v1.5 / v1.6) automaticamente
+      const legacyJB = localStorage.getItem('estoque_jb_v15_ferreirinha')
+        || localStorage.getItem('estoque_jb_v14_recipes_chopp50l')
+        || localStorage.getItem('estoque_jb_v13_sales_chopp50l');
+      if (legacyJB) {
+        const parsedJB = JSON.parse(legacyJB);
+        if (parsedJB && Array.isArray(parsedJB.items) && parsedJB.items.length === JB_INITIAL_DATA.length) {
+          appState.houses.jb = {
+            minProfile: parsedJB.profile || 'cris',
+            items: parsedJB.items
+          };
+        }
+      }
+      saveMultiState();
     }
+
+    const pinsRaw = localStorage.getItem(PINS_STORAGE_KEY);
+    if (pinsRaw) customPins = JSON.parse(pinsRaw) || {};
+
     const aliases = localStorage.getItem(ALIAS_STORAGE_KEY);
     if (aliases) savedAliases = JSON.parse(aliases) || {};
 
@@ -762,11 +1061,14 @@ function loadState() {
       }
     }
   } catch (e) {}
-  document.getElementById('profileSelect').value = state.profile;
 }
 
-function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+function saveMultiState() {
+  try { localStorage.setItem(MULTI_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+}
+
+function savePins() {
+  try { localStorage.setItem(PINS_STORAGE_KEY, JSON.stringify(customPins)); } catch (e) {}
 }
 
 function saveAliases() {
@@ -777,6 +1079,12 @@ function saveRecipes() {
   try { localStorage.setItem(RECIPES_STORAGE_KEY, JSON.stringify(recipes)); } catch (e) {}
 }
 
+function getProfilePin(profileId) {
+  if (customPins[profileId]) return customPins[profileId];
+  const def = DEFAULT_ACCESS_PROFILES.find(p => p.id === profileId);
+  return def ? def.defaultPin : '0000';
+}
+
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -784,8 +1092,146 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 3200);
 }
 
-function calcItem(item) {
-  const minVal = state.profile === 'cris' ? item.minCris : item.minFlavio;
+/* ==================== AUTENTICAÇÃO & CONTROLE DE ACESSO ==================== */
+function initLoginUI() {
+  const sel = document.getElementById('loginProfileSelect');
+  const grid = document.getElementById('quickLoginGrid');
+  sel.innerHTML = '';
+  grid.innerHTML = '';
+
+  DEFAULT_ACCESS_PROFILES.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.label;
+    sel.appendChild(opt);
+
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'quick-chip';
+    chip.innerHTML = `<strong>${p.label.replace(' (Todas as Casas)', '')}</strong><span>${p.canEdit ? 'Edição / Lançamentos' : 'Somente Leitura'} • PIN: ${getProfilePin(p.id)}</span>`;
+    chip.onclick = () => {
+      sel.value = p.id;
+      document.getElementById('loginPinInput').value = getProfilePin(p.id);
+      document.getElementById('loginError').classList.add('hidden');
+    };
+    grid.appendChild(chip);
+  });
+
+  // Restaurar sessão ativa se houver
+  try {
+    const savedSess = sessionStorage.getItem(SESSION_KEY);
+    if (savedSess) {
+      const prof = DEFAULT_ACCESS_PROFILES.find(p => p.id === savedSess);
+      if (prof) {
+        enterApp(prof);
+        return;
+      }
+    }
+  } catch (e) {}
+}
+
+function onLoginProfileChange() {
+  document.getElementById('loginError').classList.add('hidden');
+}
+
+function handleLogin() {
+  const profId = document.getElementById('loginProfileSelect').value;
+  const enteredPin = document.getElementById('loginPinInput').value.trim();
+  const prof = DEFAULT_ACCESS_PROFILES.find(p => p.id === profId);
+
+  if (!prof || enteredPin !== getProfilePin(profId)) {
+    document.getElementById('loginError').classList.remove('hidden');
+    return;
+  }
+
+  document.getElementById('loginError').classList.add('hidden');
+  document.getElementById('loginPinInput').value = '';
+  try { sessionStorage.setItem(SESSION_KEY, prof.id); } catch (e) {}
+  enterApp(prof);
+}
+
+function logout() {
+  currentUser = null;
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+  document.getElementById('appContainer').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  initLoginUI();
+}
+
+function enterApp(prof) {
+  currentUser = prof;
+  selectedHouseId = prof.houses[0];
+
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appContainer').classList.remove('hidden');
+
+  // Configurar permissões visuais no cabeçalho
+  const roleBadge = document.getElementById('headerRoleBadge');
+  roleBadge.textContent = prof.label;
+  roleBadge.className = 'role-badge ' + (prof.canEdit ? 'role-adm' : 'role-readonly');
+
+  document.getElementById('readonlyBanner').classList.toggle('hidden', prof.canEdit);
+  document.getElementById('tabBtnUsers').classList.toggle('hidden', prof.roleType !== 'ADM_GERAL');
+  document.getElementById('recipesAdminActions').classList.toggle('hidden', !prof.canEdit);
+
+  switchTab('report');
+  renderAll();
+}
+
+function selectHouse(houseId) {
+  if (!currentUser) return;
+  if (houseId === 'all' && !currentUser.isGeneral) return;
+  if (houseId !== 'all' && !currentUser.houses.includes(houseId)) return;
+  selectedHouseId = houseId;
+  renderAll();
+}
+
+function isHousePopulated(houseId) {
+  const items = appState.houses[houseId].items;
+  return items.some(it => (Number(it.contagemUn) || 0) > 0 || (Number(it.comprasCx) || 0) > 0 || (Number(it.minCris) || 0) > 0 || (Number(it.minFlavio) || 0) > 0);
+}
+
+function renderHousesBar() {
+  const container = document.getElementById('housesTabsContainer');
+  container.innerHTML = '';
+
+  HOUSES.forEach(h => {
+    if (!currentUser.houses.includes(h.id)) return;
+    const populated = isHousePopulated(h.id);
+    const btn = document.createElement('button');
+    btn.className = 'house-btn' + (selectedHouseId === h.id ? ' active' : '');
+    btn.innerHTML = `
+      <span>${h.name}</span>
+      ${populated ? '<span class="house-tag-active">Ativo</span>' : '<span class="house-tag-empty">Zerado</span>'}
+    `;
+    btn.onclick = () => selectHouse(h.id);
+    container.appendChild(btn);
+  });
+
+  if (currentUser.isGeneral) {
+    const btnAll = document.createElement('button');
+    btnAll.className = 'house-btn consolidated' + (selectedHouseId === 'all' ? ' active' : '');
+    btnAll.innerHTML = `<span>Consolidado Rede (4 Casas)</span>`;
+    btnAll.onclick = () => selectHouse('all');
+    container.appendChild(btnAll);
+  }
+
+  const scopeEl = document.getElementById('accessScopeInfo');
+  if (currentUser.isGeneral) {
+    scopeEl.textContent = currentUser.canEdit
+      ? 'Escopo: Visão individual e consolidada das 4 casas • Edição liberada'
+      : 'Escopo: Visão individual e consolidada das 4 casas • Somente leitura';
+  } else {
+    const hName = HOUSES.find(x => x.id === currentUser.houses[0]).name;
+    scopeEl.textContent = currentUser.canEdit
+      ? `Escopo: Exclusivo unidade ${hName} • Edição liberada`
+      : `Escopo: Exclusivo unidade ${hName} • Somente leitura`;
+  }
+}
+
+/* ==================== CÁLCULOS POR UNIDADE & CONSOLIDADO ==================== */
+function calcItemForHouse(item, minProfile) {
+  const minVal = minProfile === 'cris' ? item.minCris : item.minFlavio;
   const fator = Math.max(1, Number(item.fator) || 1);
   const contagem = Math.max(0, Number(item.contagemUn) || 0);
   const compras = Math.max(0, Math.floor(Number(item.comprasCx) || 0));
@@ -796,9 +1242,50 @@ function calcItem(item) {
   return { minVal, fator, contagem, compras, equivInt, totalDisp, saldo, faltam };
 }
 
+function getConsolidatedItems() {
+  // Consolida os 76 itens somando as 4 casas
+  return JB_INITIAL_DATA.map((baseItem, idx) => {
+    let contagemUn = 0;
+    let comprasCx = 0;
+    let equivInt = 0;
+    let totalDisp = 0;
+    let minVal = 0;
+    let faltamPorCasa = 0;
+    const breakdown = [];
+
+    HOUSES.forEach(h => {
+      const hState = appState.houses[h.id];
+      const it = hState.items[idx];
+      const c = calcItemForHouse(it, hState.minProfile);
+      contagemUn += c.contagem;
+      comprasCx += c.compras;
+      equivInt += c.equivInt;
+      totalDisp += c.totalDisp;
+      minVal += c.minVal;
+      if (c.faltam > 0) {
+        faltamPorCasa += c.faltam;
+        breakdown.push(`${h.short}: +${c.faltam}`);
+      }
+    });
+
+    const saldo = totalDisp - minVal;
+    return {
+      ...baseItem,
+      contagemUn,
+      comprasCx,
+      equivInt,
+      totalDisp,
+      minVal,
+      saldo,
+      faltam: faltamPorCasa,
+      breakdownText: breakdown.join(' | ')
+    };
+  });
+}
+
 function initCategories() {
   const sel = document.getElementById('catFilter');
-  const cats = [...new Set(state.items.map(i => i.categoria))];
+  const cats = [...new Set(JB_INITIAL_DATA.map(i => i.categoria))];
   cats.forEach(c => {
     const opt = document.createElement('option');
     opt.value = c;
@@ -807,15 +1294,19 @@ function initCategories() {
   });
 }
 
-function changeProfile() {
-  state.profile = document.getElementById('profileSelect').value;
-  saveState();
-  render();
+function changeMinProfile() {
+  if (!currentUser || !currentUser.canEdit || selectedHouseId === 'all') return;
+  appState.houses[selectedHouseId].minProfile = document.getElementById('profileSelect').value;
+  saveMultiState();
+  renderAll();
 }
 
 function updateField(id, field, val) {
-  const item = state.items.find(i => i.id === id);
+  if (!currentUser || !currentUser.canEdit || selectedHouseId === 'all') return;
+  const hState = appState.houses[selectedHouseId];
+  const item = hState.items.find(i => i.id === id);
   if (!item) return;
+
   let num = parseFloat(val);
   if (isNaN(num) || num < 0) num = 0;
   if (field === 'comprasCx' || field === 'minCris' || field === 'minFlavio' || field === 'fator') {
@@ -823,42 +1314,52 @@ function updateField(id, field, val) {
     if (field === 'fator' && num < 1) num = 1;
   }
   if (field === 'minEdit') {
-    if (state.profile === 'cris') item.minCris = num;
+    if (hState.minProfile === 'cris') item.minCris = num;
     else item.minFlavio = num;
   } else {
     item[field] = num;
   }
-  saveState();
-  render();
+  saveMultiState();
+  renderAll();
 }
 
 function stepCompras(id, delta) {
-  const item = state.items.find(i => i.id === id);
+  if (!currentUser || !currentUser.canEdit || selectedHouseId === 'all') return;
+  const item = appState.houses[selectedHouseId].items.find(i => i.id === id);
   if (!item) return;
   item.comprasCx = Math.max(0, Math.floor((Number(item.comprasCx) || 0) + delta));
-  saveState();
-  render();
+  saveMultiState();
+  renderAll();
 }
 
 function switchTab(tab) {
-  document.getElementById('viewTable').classList.toggle('hidden', tab !== 'table');
   document.getElementById('viewReport').classList.toggle('hidden', tab !== 'report');
+  document.getElementById('viewTable').classList.toggle('hidden', tab !== 'table');
   document.getElementById('viewRecipes').classList.toggle('hidden', tab !== 'recipes');
-  document.getElementById('tabBtnTable').classList.toggle('active', tab === 'table');
+  document.getElementById('viewUsers').classList.toggle('hidden', tab !== 'users');
+
   document.getElementById('tabBtnReport').classList.toggle('active', tab === 'report');
+  document.getElementById('tabBtnTable').classList.toggle('active', tab === 'table');
   document.getElementById('tabBtnRecipes').classList.toggle('active', tab === 'recipes');
+  document.getElementById('tabBtnUsers').classList.toggle('active', tab === 'users');
+
   if (tab === 'recipes') renderRecipes();
+  if (tab === 'users') renderUsersTable();
 }
 
 function downloadReportPDF() {
   switchTab('report');
   const now = new Date();
   const dataStr = now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  const perfilStr = state.profile === 'cris' ? 'Cris / Bar' : 'Flávio / Estoque';
+  const houseLabel = selectedHouseId === 'all'
+    ? 'Consolidado Rede (4 Casas)'
+    : HOUSES.find(h => h.id === selectedHouseId).name;
   const critCount = document.getElementById('kpiCritCount').textContent;
   const missingTotal = document.getElementById('kpiMissingTotal').textContent;
+
+  document.getElementById('printTitle').textContent = `FERREIRINHA — Relatório Gerencial (${houseLabel})`;
   document.getElementById('printMetaInfo').textContent =
-    `Unidade: Jardim Botânico • Emitido em ${dataStr} • Perfil Mínimo: ${perfilStr} • ${critCount} itens críticos (${missingTotal} cx/un a repor)`;
+    `Unidade: ${houseLabel} • Emitido em ${dataStr} por ${currentUser.label} • ${critCount} itens críticos (${missingTotal} cx/un a repor)`;
   setTimeout(() => window.print(), 120);
 }
 
@@ -867,66 +1368,188 @@ function formatNumDisplay(val) {
   return Number(val.toFixed(4)).toString().replace('.', ',');
 }
 
+/* ==================== RENDERIZAÇÃO PRINCIPAL ==================== */
+function renderAll() {
+  if (!currentUser) return;
+  renderHousesBar();
+
+  const isConsolidated = selectedHouseId === 'all';
+  const canEditHere = currentUser.canEdit && !isConsolidated;
+  const houseObj = isConsolidated ? null : HOUSES.find(h => h.id === selectedHouseId);
+  const houseTitle = isConsolidated ? 'Consolidado (4 Casas)' : houseObj.name;
+
+  document.getElementById('headerUnitLabel').textContent = houseTitle;
+  document.getElementById('headerSubtitle').textContent = isConsolidated
+    ? 'Visão Consolidada • Jardim Botânico + Méier + Gávea + Leblon'
+    : `Controle de Estoque & Compras • Unidade ${houseTitle}`;
+
+  // Mostrar/ocultar controles de edição no cabeçalho conforme permissão e aba ativa
+  document.getElementById('minProfileWrap').classList.toggle('hidden', isConsolidated);
+  if (!isConsolidated) {
+    const profSel = document.getElementById('profileSelect');
+    profSel.value = appState.houses[selectedHouseId].minProfile;
+    profSel.disabled = !canEditHere;
+  }
+
+  document.getElementById('btnImportSales').classList.toggle('hidden', !canEditHere);
+  document.getElementById('btnRestoreBackup').classList.toggle('hidden', !currentUser.canEdit);
+  document.getElementById('btnResetHouse').classList.toggle('hidden', !canEditHere);
+  if (!isConsolidated) {
+    document.getElementById('btnResetHouse').textContent = selectedHouseId === 'jb'
+      ? 'Restaurar JB (04/12)'
+      : `Zerar ${houseObj.short}`;
+  }
+
+  render();
+  if (!document.getElementById('viewRecipes').classList.contains('hidden')) renderRecipes();
+  if (!document.getElementById('viewUsers').classList.contains('hidden')) renderUsersTable();
+}
+
 function render() {
   const search = document.getElementById('searchInput').value.toLowerCase().trim();
   const cat = document.getElementById('catFilter').value;
   const statusF = document.getElementById('statusFilter').value;
 
+  const isConsolidated = selectedHouseId === 'all';
+  const canEditHere = currentUser && currentUser.canEdit && !isConsolidated;
+
   let critCount = 0, limitCount = 0, okCount = 0, missingTotal = 0;
   const criticalList = [];
+
+  // Cabeçalho da Planilha Operacional
+  const opHead = document.getElementById('opTableHead');
+  if (isConsolidated) {
+    opHead.innerHTML = `
+      <tr>
+        <th>Categoria</th>
+        <th class="col-produto">Produto</th>
+        <th class="center">Unid. Mín.</th>
+        <th class="num">Contagem Total (UN)</th>
+        <th class="num">Equiv. Total</th>
+        <th class="num">Compras Total</th>
+        <th class="num">Disp. Rede</th>
+        <th class="num">Mín. Rede</th>
+        <th class="num">Saldo Rede</th>
+        <th class="center">Status / Detalhe por Casa</th>
+      </tr>
+    `;
+  } else {
+    opHead.innerHTML = `
+      <tr>
+        <th>Categoria</th>
+        <th class="col-produto">Produto</th>
+        <th class="center">Unid. Mín.</th>
+        <th class="num">Contagem (UN)</th>
+        <th class="num">Fator Cx</th>
+        <th class="num">Equiv. cx/un (Int.)</th>
+        <th class="num">Compras (cx/un)</th>
+        <th class="num">Total Disp.</th>
+        <th class="num">Mínimo</th>
+        <th class="num">Saldo</th>
+        <th class="center">Status / Ação</th>
+      </tr>
+    `;
+  }
 
   const tbody = document.getElementById('tableBody');
   tbody.innerHTML = '';
 
-  state.items.forEach(item => {
-    const c = calcItem(item);
-    if (c.saldo < 0) {
-      critCount++;
-      missingTotal += c.faltam;
-      criticalList.push({ item, c });
-    } else if (c.saldo === 0) {
-      limitCount++;
-    } else {
-      okCount++;
-    }
+  if (isConsolidated) {
+    const consItems = getConsolidatedItems();
+    consItems.forEach(c => {
+      if (c.faltam > 0) {
+        critCount++;
+        missingTotal += c.faltam;
+        criticalList.push({ item: c, c });
+      } else if (c.saldo === 0) {
+        limitCount++;
+      } else {
+        okCount++;
+      }
 
-    if (search && !item.produto.toLowerCase().includes(search) && !item.categoria.toLowerCase().includes(search)) return;
-    if (cat !== 'ALL' && item.categoria !== cat) return;
-    if (statusF === 'CRIT' && c.saldo >= 0) return;
-    if (statusF === 'LIMIT' && c.saldo !== 0) return;
-    if (statusF === 'OK' && c.saldo <= 0) return;
+      if (search && !c.produto.toLowerCase().includes(search) && !c.categoria.toLowerCase().includes(search)) return;
+      if (cat !== 'ALL' && c.categoria !== cat) return;
+      if (statusF === 'CRIT' && c.faltam <= 0) return;
+      if (statusF === 'LIMIT' && c.saldo !== 0) return;
+      if (statusF === 'OK' && (c.faltam > 0 || c.saldo <= 0)) return;
 
-    let badge = '';
-    if (c.saldo < 0) {
-      badge = `<span class="badge badge-danger">COMPRAR +${c.faltam}</span>`;
-    } else if (c.saldo === 0) {
-      badge = `<span class="badge badge-warn">NO LIMITE (0)</span>`;
-    } else {
-      badge = `<span class="badge badge-ok">OK (+${c.saldo})</span>`;
-    }
+      let badge = '';
+      if (c.faltam > 0) {
+        badge = `<span class="badge badge-danger">COMPRAR +${c.faltam}</span><div style="font-size:0.71rem;color:var(--gold);margin-top:2px;">${c.breakdownText}</div>`;
+      } else if (c.saldo === 0) {
+        badge = `<span class="badge badge-warn">NO LIMITE (0)</span>`;
+      } else {
+        badge = `<span class="badge badge-ok">OK (+${c.saldo})</span>`;
+      }
 
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td style="color:var(--muted);font-size:0.8rem;">${item.categoria}</td>
-      <td class="col-produto" style="font-weight:600;color:var(--cream-strong);">${item.produto}</td>
-      <td class="center" style="font-size:0.8rem;color:var(--muted);">${item.unidadeMin}</td>
-      <td class="num"><input class="cell-input" type="number" step="0.01" min="0" value="${Number(c.contagem.toFixed(4))}" onchange="updateField(${item.id}, 'contagemUn', this.value)" /></td>
-      <td class="num"><input class="cell-input" style="width:56px;" type="number" step="1" min="1" value="${c.fator}" onchange="updateField(${item.id}, 'fator', this.value)" /></td>
-      <td class="num" style="font-weight:700;color:var(--gold);">${c.equivInt}</td>
-      <td class="num">
-        <div class="step-group">
-          <button class="step-btn" onclick="stepCompras(${item.id}, -1)">-</button>
-          <input class="cell-input" style="width:56px;" type="number" step="1" min="0" value="${c.compras}" onchange="updateField(${item.id}, 'comprasCx', this.value)" />
-          <button class="step-btn" onclick="stepCompras(${item.id}, 1)">+</button>
-        </div>
-      </td>
-      <td class="num" style="font-weight:700;">${c.totalDisp}</td>
-      <td class="num"><input class="cell-input" style="width:58px;" type="number" step="1" min="0" value="${c.minVal}" onchange="updateField(${item.id}, 'minEdit', this.value)" /></td>
-      <td class="num" style="font-weight:800;color:${c.saldo < 0 ? 'var(--danger)' : (c.saldo === 0 ? 'var(--warn)' : 'var(--ok)')};">${c.saldo > 0 ? '+' + c.saldo : c.saldo}</td>
-      <td class="center">${badge}</td>
-    `;
-    tbody.appendChild(tr);
-  });
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="color:var(--muted);font-size:0.8rem;">${c.categoria}</td>
+        <td class="col-produto" style="font-weight:600;color:var(--cream-strong);">${c.produto}</td>
+        <td class="center" style="font-size:0.8rem;color:var(--muted);">${c.unidadeMin}</td>
+        <td class="num">${formatNumDisplay(c.contagemUn)}</td>
+        <td class="num" style="font-weight:700;color:var(--gold);">${c.equivInt}</td>
+        <td class="num">${c.comprasCx}</td>
+        <td class="num" style="font-weight:700;">${c.totalDisp}</td>
+        <td class="num">${c.minVal}</td>
+        <td class="num" style="font-weight:800;color:${c.saldo < 0 ? 'var(--danger)' : (c.saldo === 0 ? 'var(--warn)' : 'var(--ok)')};">${c.saldo > 0 ? '+' + c.saldo : c.saldo}</td>
+        <td class="center">${badge}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } else {
+    const hState = appState.houses[selectedHouseId];
+    hState.items.forEach(item => {
+      const c = calcItemForHouse(item, hState.minProfile);
+      if (c.saldo < 0) {
+        critCount++;
+        missingTotal += c.faltam;
+        criticalList.push({ item, c });
+      } else if (c.saldo === 0) {
+        limitCount++;
+      } else {
+        okCount++;
+      }
+
+      if (search && !item.produto.toLowerCase().includes(search) && !item.categoria.toLowerCase().includes(search)) return;
+      if (cat !== 'ALL' && item.categoria !== cat) return;
+      if (statusF === 'CRIT' && c.saldo >= 0) return;
+      if (statusF === 'LIMIT' && c.saldo !== 0) return;
+      if (statusF === 'OK' && c.saldo <= 0) return;
+
+      let badge = '';
+      if (c.saldo < 0) {
+        badge = `<span class="badge badge-danger">COMPRAR +${c.faltam}</span>`;
+      } else if (c.saldo === 0) {
+        badge = `<span class="badge badge-warn">NO LIMITE (0)</span>`;
+      } else {
+        badge = `<span class="badge badge-ok">OK (+${c.saldo})</span>`;
+      }
+
+      const disAttr = canEditHere ? '' : 'disabled';
+      const stepBtns = canEditHere
+        ? `<button class="step-btn" onclick="stepCompras(${item.id}, -1)">-</button>
+           <input class="cell-input" style="width:54px;" type="number" step="1" min="0" value="${c.compras}" onchange="updateField(${item.id}, 'comprasCx', this.value)" />
+           <button class="step-btn" onclick="stepCompras(${item.id}, 1)">+</button>`
+        : `<span style="font-weight:700;">${c.compras}</span>`;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="color:var(--muted);font-size:0.8rem;">${item.categoria}</td>
+        <td class="col-produto" style="font-weight:600;color:var(--cream-strong);">${item.produto}</td>
+        <td class="center" style="font-size:0.8rem;color:var(--muted);">${item.unidadeMin}</td>
+        <td class="num"><input class="cell-input" type="number" step="0.01" min="0" value="${Number(c.contagem.toFixed(4))}" ${disAttr} onchange="updateField(${item.id}, 'contagemUn', this.value)" /></td>
+        <td class="num"><input class="cell-input" style="width:54px;" type="number" step="1" min="1" value="${c.fator}" ${disAttr} onchange="updateField(${item.id}, 'fator', this.value)" /></td>
+        <td class="num" style="font-weight:700;color:var(--gold);">${c.equivInt}</td>
+        <td class="num"><div class="step-group">${stepBtns}</div></td>
+        <td class="num" style="font-weight:700;">${c.totalDisp}</td>
+        <td class="num"><input class="cell-input" style="width:56px;" type="number" step="1" min="0" value="${c.minVal}" ${disAttr} onchange="updateField(${item.id}, 'minEdit', this.value)" /></td>
+        <td class="num" style="font-weight:800;color:${c.saldo < 0 ? 'var(--danger)' : (c.saldo === 0 ? 'var(--warn)' : 'var(--ok)')};">${c.saldo > 0 ? '+' + c.saldo : c.saldo}</td>
+        <td class="center">${badge}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
 
   document.getElementById('kpiCritCount').textContent = critCount;
   document.getElementById('kpiMissingTotal').textContent = missingTotal;
@@ -935,44 +1558,141 @@ function render() {
   document.getElementById('tabBtnReport').textContent = `Relatório Gerencial (${critCount} Itens Críticos)`;
   document.getElementById('tabBtnRecipes').textContent = `Fichas Técnicas de Drinks (${recipes.length})`;
 
+  // Renderizar Relatório Gerencial
+  const houseLabel = isConsolidated ? 'Consolidado Rede (4 Casas)' : HOUSES.find(h => h.id === selectedHouseId).name;
+  document.getElementById('reportHeading').textContent = `Quadro Detalhado — Itens Críticos (${houseLabel})`;
+  document.getElementById('reportSubheading').textContent = isConsolidated
+    ? 'Soma das necessidades de compra das 4 unidades (Jardim Botânico, Méier, Gávea e Leblon)'
+    : `Unidade: ${houseLabel} • ${isHousePopulated(selectedHouseId) ? 'Dados operacionais ativos' : 'Unidade aguardando alimentação inicial de estoque e mínimos'}`;
+
+  const repHead = document.getElementById('reportTableHead');
+  if (isConsolidated) {
+    repHead.innerHTML = `
+      <tr>
+        <th>Categoria</th>
+        <th class="col-produto">Produto</th>
+        <th class="num">Contagem Rede</th>
+        <th class="num">Equiv. Rede</th>
+        <th class="num">Compras Rede</th>
+        <th class="num">Disp. Rede</th>
+        <th class="num">Mín. Rede</th>
+        <th class="num">Falta Comprar</th>
+        <th>Unidade / Detalhe por Casa</th>
+      </tr>
+    `;
+  } else {
+    repHead.innerHTML = `
+      <tr>
+        <th>Categoria</th>
+        <th class="col-produto">Produto</th>
+        <th class="num">Contagem (UN)</th>
+        <th class="num">Equiv. Inteiro</th>
+        <th class="num">Compra</th>
+        <th class="num">Total Disp.</th>
+        <th class="num">Mínimo</th>
+        <th class="num">Falta Comprar</th>
+        <th>Unidade</th>
+      </tr>
+    `;
+  }
+
   criticalList.sort((a, b) => b.c.faltam - a.c.faltam || a.item.categoria.localeCompare(b.item.categoria));
   const repBody = document.getElementById('reportTableBody');
   repBody.innerHTML = '';
 
   const lines = [
-    `*FERREIRINHA JARDIM BOTÂNICO — PENDÊNCIAS PÓS-PEDIDO 04/12*`,
-    `Base: Contagem 03/12 + Pedido 04/12 (Spaten 2cx | Puro Gold 20cx | Cafés CX 10un) | Perfil: ${state.profile === 'cris' ? 'Cris / Bar' : 'Flávio / Estoque'}`,
-    `Itens ainda críticos: ${criticalList.length} | Volume pendente: ${missingTotal} cx/un`,
+    `*FERREIRINHA ${houseLabel.toUpperCase()} — PENDÊNCIAS DE REPOSIÇÃO*`,
+    `Itens críticos: ${criticalList.length} | Volume pendente: ${missingTotal} cx/un`,
     `----------------------------------------`
   ];
 
   if (criticalList.length === 0) {
-    repBody.innerHTML = `<tr><td colspan="9" class="center" style="padding:24px;color:var(--ok);font-weight:700;">Nenhum item crítico! Todo o estoque está abastecido.</td></tr>`;
-    lines.push(`Nenhum item crítico. Estoque 100% abastecido!`);
+    const emptyMsg = (!isConsolidated && !isHousePopulated(selectedHouseId))
+      ? `Unidade ${houseLabel} ainda está zerada. Alimente a Contagem e o Mínimo na aba Planilha Operacional.`
+      : `Nenhum item crítico! Estoque 100% abastecido.`;
+    repBody.innerHTML = `<tr><td colspan="9" class="center" style="padding:24px;color:var(--ok);font-weight:700;">${emptyMsg}</td></tr>`;
+    lines.push(emptyMsg);
   } else {
     criticalList.forEach(({ item, c }) => {
+      const contagemVal = isConsolidated ? c.contagemUn : c.contagem;
+      const comprasVal = isConsolidated ? c.comprasCx : c.compras;
+      const unitInfo = isConsolidated
+        ? `${item.unidadeMin} <span style="color:var(--gold);font-size:0.75rem;">(${c.breakdownText})</span>`
+        : item.unidadeMin;
+
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td style="color:var(--muted);font-size:0.8rem;">${item.categoria}</td>
         <td class="col-produto" style="font-weight:700;color:var(--cream-strong);">${item.produto}</td>
-        <td class="num">${formatNumDisplay(c.contagem)} un</td>
+        <td class="num">${formatNumDisplay(contagemVal)} un</td>
         <td class="num" style="font-weight:700;">${c.equivInt}</td>
-        <td class="num" style="color:var(--gold);font-weight:600;">+${c.compras}</td>
+        <td class="num" style="color:var(--gold);font-weight:600;">+${comprasVal}</td>
         <td class="num" style="font-weight:700;">${c.totalDisp}</td>
         <td class="num">${c.minVal}</td>
         <td class="num deficit-cell" style="font-weight:800;color:var(--danger);">+${c.faltam}</td>
-        <td style="font-size:0.8rem;color:var(--muted);">${item.unidadeMin}</td>
+        <td style="font-size:0.8rem;color:var(--muted);">${unitInfo}</td>
       `;
       repBody.appendChild(tr);
-      lines.push(`• *${item.produto}* (${item.categoria}): Falta *${c.faltam} ${item.unidadeMin}* [Equiv: ${c.equivInt} + Pedido: ${c.compras} = ${c.totalDisp} | Mín: ${c.minVal}]`);
+
+      const extra = isConsolidated ? ` [${c.breakdownText}]` : '';
+      lines.push(`• *${item.produto}* (${item.categoria}): Falta *${c.faltam} ${item.unidadeMin}*${extra}`);
     });
   }
 
   document.getElementById('whatsappText').textContent = lines.join('\n');
 }
 
-/* ==================== FICHAS TÉCNICAS DE DRINKS (COMPOSTOS) ==================== */
+/* ==================== GESTÃO DE USUÁRIOS & SENHAS (ADM GERAL) ==================== */
+function renderUsersTable() {
+  const tbody = document.getElementById('usersTableBody');
+  tbody.innerHTML = '';
 
+  DEFAULT_ACCESS_PROFILES.forEach(p => {
+    const housesNames = p.houses.map(hid => HOUSES.find(h => h.id === hid).name).join(', ');
+    const currentPin = getProfilePin(p.id);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-weight:700;color:var(--cream-strong);">${p.label}</td>
+      <td><span class="badge ${p.canEdit ? 'badge-ok' : 'badge-warn'}">${p.roleType}</span></td>
+      <td style="color:var(--muted);font-size:0.82rem;">${housesNames}</td>
+      <td>${p.canEdit ? '<strong style="color:var(--ok);">Sim (Lançamento Total)</strong>' : '<span style="color:var(--warn);">Não (Somente Leitura)</span>'}</td>
+      <td style="font-family:monospace;font-weight:700;color:var(--gold);">${currentPin}</td>
+      <td>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="text" id="pinInput_${p.id}" placeholder="Nova senha" style="width:110px;padding:5px 8px;" />
+          <button class="btn btn-sm btn-primary" onclick="updateUserPin('${p.id}')">Salvar</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateUserPin(profileId) {
+  if (!currentUser || currentUser.roleType !== 'ADM_GERAL') return;
+  const inp = document.getElementById('pinInput_' + profileId);
+  const newPin = String(inp.value || '').trim();
+  if (!newPin || newPin.length < 3) {
+    alert('Digite uma senha com pelo menos 3 caracteres.');
+    return;
+  }
+  customPins[profileId] = newPin;
+  savePins();
+  inp.value = '';
+  renderUsersTable();
+  showToast('Senha atualizada com sucesso!');
+}
+
+function resetUserPins() {
+  if (!currentUser || currentUser.roleType !== 'ADM_GERAL') return;
+  if (!confirm('Restaurar todas as senhas (PINs) para o padrão inicial?')) return;
+  customPins = {};
+  savePins();
+  renderUsersTable();
+  showToast('Senhas padrão restauradas!');
+}
+
+/* ==================== FICHAS TÉCNICAS DE DRINKS ==================== */
 function updateDoseCalc() {
   const dose = parseFloat(document.getElementById('calcDoseMl').value) || 0;
   const bottle = parseFloat(document.getElementById('calcBottleMl').value) || 750;
@@ -983,6 +1703,8 @@ function updateDoseCalc() {
 function renderRecipes() {
   const grid = document.getElementById('recipesGrid');
   grid.innerHTML = '';
+  const canEdit = currentUser && currentUser.canEdit;
+  const disAttr = canEdit ? '' : 'disabled';
 
   recipes.forEach((rec, rIdx) => {
     const card = document.createElement('div');
@@ -991,23 +1713,23 @@ function renderRecipes() {
     let ingHtml = '';
     rec.ingredients.forEach((ing, iIdx) => {
       let opts = '';
-      state.items.forEach(it => {
+      JB_INITIAL_DATA.forEach(it => {
         const sel = it.id === ing.itemId ? 'selected' : '';
         opts += `<option value="${it.id}" ${sel}>${it.produto} (${it.categoria})</option>`;
       });
       ingHtml += `
         <div class="ing-row">
-          <select onchange="updateRecipeIngItem(${rIdx}, ${iIdx}, this.value)">${opts}</select>
-          <input type="number" step="0.0001" min="0" value="${ing.factor}" title="Fração ou unidades abatidas por 1 drink vendido" onchange="updateRecipeIngFactor(${rIdx}, ${iIdx}, this.value)" />
-          <button class="step-btn" style="color:var(--danger);" title="Remover ingrediente" onclick="removeRecipeIng(${rIdx}, ${iIdx})">×</button>
+          <select ${disAttr} onchange="updateRecipeIngItem(${rIdx}, ${iIdx}, this.value)">${opts}</select>
+          <input type="number" step="0.0001" min="0" value="${ing.factor}" ${disAttr} onchange="updateRecipeIngFactor(${rIdx}, ${iIdx}, this.value)" />
+          ${canEdit ? `<button class="step-btn" style="color:var(--danger);" onclick="removeRecipeIng(${rIdx}, ${iIdx})">×</button>` : '<span></span>'}
         </div>
       `;
     });
 
     card.innerHTML = `
       <div class="recipe-card-header">
-        <input type="text" class="recipe-title-input" value="${rec.name}" onchange="updateRecipeName(${rIdx}, this.value)" />
-        <button class="btn btn-sm" style="color:var(--danger);" onclick="deleteRecipe(${rIdx})">Excluir</button>
+        <input type="text" class="recipe-title-input" value="${rec.name}" ${disAttr} onchange="updateRecipeName(${rIdx}, this.value)" />
+        ${canEdit ? `<button class="btn btn-sm" style="color:var(--danger);" onclick="deleteRecipe(${rIdx})">Excluir</button>` : ''}
       </div>
       <div style="font-size:0.78rem;color:var(--muted);display:flex;justify-content:space-between;">
         <span>Insumo do Estoque</span>
@@ -1015,7 +1737,7 @@ function renderRecipes() {
       </div>
       ${ingHtml}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
-        <button class="btn btn-sm" onclick="addRecipeIng(${rIdx})">+ Ingrediente</button>
+        ${canEdit ? `<button class="btn btn-sm" onclick="addRecipeIng(${rIdx})">+ Ingrediente</button>` : '<span></span>'}
         <span style="font-size:0.75rem;color:var(--muted);">${rec.ingredients.length} insumo(s)</span>
       </div>
     `;
@@ -1024,6 +1746,7 @@ function renderRecipes() {
 }
 
 function updateRecipeName(rIdx, val) {
+  if (!currentUser || !currentUser.canEdit) return;
   const clean = String(val || '').trim().toUpperCase();
   if (!clean) return;
   recipes[rIdx].name = clean;
@@ -1033,11 +1756,13 @@ function updateRecipeName(rIdx, val) {
 }
 
 function updateRecipeIngItem(rIdx, iIdx, itemIdStr) {
+  if (!currentUser || !currentUser.canEdit) return;
   recipes[rIdx].ingredients[iIdx].itemId = parseInt(itemIdStr, 10);
   saveRecipes();
 }
 
 function updateRecipeIngFactor(rIdx, iIdx, val) {
+  if (!currentUser || !currentUser.canEdit) return;
   let f = parseFloat(val);
   if (isNaN(f) || f < 0) f = 0;
   recipes[rIdx].ingredients[iIdx].factor = f;
@@ -1045,34 +1770,35 @@ function updateRecipeIngFactor(rIdx, iIdx, val) {
 }
 
 function addRecipeIng(rIdx) {
+  if (!currentUser || !currentUser.canEdit) return;
   recipes[rIdx].ingredients.push({ itemId: 1, factor: 0.0667 });
   saveRecipes();
   renderRecipes();
 }
 
 function removeRecipeIng(rIdx, iIdx) {
+  if (!currentUser || !currentUser.canEdit) return;
   recipes[rIdx].ingredients.splice(iIdx, 1);
   saveRecipes();
   renderRecipes();
 }
 
 function addNewRecipe() {
-  const newRec = {
+  if (!currentUser || !currentUser.canEdit) return;
+  recipes.unshift({
     id: 'rec_' + Date.now(),
     name: 'NOVO DRINK',
     keywords: ['NOVO DRINK'],
-    ingredients: [
-      { itemId: 1, factor: 0.0667 }
-    ]
-  };
-  recipes.unshift(newRec);
+    ingredients: [{ itemId: 1, factor: 0.0667 }]
+  });
   saveRecipes();
   renderRecipes();
   render();
-  showToast('Nova ficha técnica criada! Ajuste o nome e os ingredientes.');
+  showToast('Nova ficha técnica criada!');
 }
 
 function deleteRecipe(rIdx) {
+  if (!currentUser || !currentUser.canEdit) return;
   if (!confirm(`Excluir a ficha técnica "${recipes[rIdx].name}"?`)) return;
   recipes.splice(rIdx, 1);
   saveRecipes();
@@ -1081,7 +1807,8 @@ function deleteRecipe(rIdx) {
 }
 
 function resetRecipes() {
-  if (!confirm('Restaurar as fichas técnicas padrão (Gin Tônica, Aperol Spritz sem água com gás, Negroni, Caipirinhas, etc.)?')) return;
+  if (!currentUser || !currentUser.canEdit) return;
+  if (!confirm('Restaurar as fichas técnicas padrão?')) return;
   recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
   saveRecipes();
   renderRecipes();
@@ -1090,7 +1817,6 @@ function resetRecipes() {
 }
 
 /* ==================== IMPORTAÇÃO E BAIXA AUTOMÁTICA DE VENDAS ==================== */
-
 function normalizeStr(s) {
   return String(s || '')
     .normalize('NFD')
@@ -1116,21 +1842,16 @@ function parsePtNumber(val) {
 }
 
 function loadColPrefs() {
-  try {
-    return JSON.parse(localStorage.getItem(COL_PREFS_STORAGE_KEY)) || {};
-  } catch (e) {
-    return {};
-  }
+  try { return JSON.parse(localStorage.getItem(COL_PREFS_STORAGE_KEY)) || {}; } catch (e) { return {}; }
 }
 
 function saveColPrefs() {
   try {
-    const prefs = {
+    localStorage.setItem(COL_PREFS_STORAGE_KEY, JSON.stringify({
       sheetName: document.getElementById('sheetSelect').value,
       prodCol: document.getElementById('prodColSelect').value,
       qtyCol: document.getElementById('qtyColSelect').value
-    };
-    localStorage.setItem(COL_PREFS_STORAGE_KEY, JSON.stringify(prefs));
+    }));
   } catch (e) {}
 }
 
@@ -1145,15 +1866,20 @@ function onColumnSelectionChanged() {
 }
 
 function handleSalesFile(event) {
+  if (!currentUser || !currentUser.canEdit || selectedHouseId === 'all') return;
   const file = event.target.files[0];
   if (!file) return;
   if (typeof XLSX === 'undefined') {
-    alert('Biblioteca de leitura Excel/CSV indisponível no momento (verifique sua conexão com a internet).');
+    alert('Biblioteca Excel/CSV indisponível no momento.');
     event.target.value = '';
     return;
   }
 
+  const hName = HOUSES.find(h => h.id === selectedHouseId).name;
+  document.getElementById('salesModalTitle').textContent = `Baixa Automática de Vendas — ${hName}`;
+  document.getElementById('salesModalHouseName').textContent = hName;
   document.getElementById('salesFileName').textContent = 'Arquivo: ' + file.name;
+
   const reader = new FileReader();
   reader.onload = function(e) {
     try {
@@ -1179,7 +1905,7 @@ function handleSalesFile(event) {
       parseSelectedSheet();
       document.getElementById('salesModal').classList.remove('hidden');
     } catch (err) {
-      alert('Não foi possível ler o arquivo de vendas. Verifique se é um CSV ou Excel válido.');
+      alert('Não foi possível ler o arquivo de vendas.');
     }
   };
   reader.readAsArrayBuffer(file);
@@ -1194,7 +1920,6 @@ function scoreProductColumn(header, rows) {
   const nh = normalizeStr(header);
   let score = 0;
 
-  // Penalizar fortemente colunas financeiras/totais/códigos (como "Total Item")
   if (nh.includes('TOTAL') || nh.includes('VALOR') || nh.includes('PRECO') || nh.includes('VLR') || nh.includes('CUSTO') || nh.includes('DESCONTO') || nh.includes('SUBTOTAL')) {
     score -= 100;
   }
@@ -1202,17 +1927,14 @@ function scoreProductColumn(header, rows) {
     score -= 80;
   }
 
-  // Pontuar nomes típicos de descrição de produto no NCR Colibri / PDVs
   if (nh === 'DESCRICAO' || nh === 'DESC' || nh === 'PRODUTO' || nh === 'MERCADORIA') score += 60;
   else if (nh.includes('DESCRICAO') || nh.includes('PRODUTO') || nh.includes('MERCADORIA') || nh.includes('ARTIGO')) score += 50;
   else if (nh === 'ITEM' || nh === 'NOME') score += 40;
   else if (nh.includes('ITEM') && !nh.includes('TOTAL')) score += 25;
 
-  // Analisar amostra das primeiras 30 linhas: colunas de produto contêm texto com letras, não apenas números
   let textCount = 0;
   let numCount = 0;
-  const sample = rows.slice(0, 30);
-  sample.forEach(r => {
+  rows.slice(0, 30).forEach(r => {
     const val = String(r[header] || '').trim();
     if (!val) return;
     const hasLetters = /[A-Za-zÀ-ÿ]{3,}/.test(val);
@@ -1237,8 +1959,7 @@ function scoreQtyColumn(header, rows) {
   else if (nh.includes('QTD') || nh.includes('QUANT') || nh.includes('VENDID') || nh.includes('VOLUME')) score += 50;
 
   let numCount = 0;
-  const sample = rows.slice(0, 30);
-  sample.forEach(r => {
+  rows.slice(0, 30).forEach(r => {
     const val = String(r[header] || '').trim();
     if (!val) return;
     if (/^[\d.,\s-]+$/.test(val)) numCount++;
@@ -1267,9 +1988,7 @@ function parseSelectedSheet() {
         headerRowIdx = r;
         break;
       }
-      if (headerRowIdx === 0 && nonEmpty.length >= 2) {
-        headerRowIdx = r;
-      }
+      if (headerRowIdx === 0 && nonEmpty.length >= 2) headerRowIdx = r;
     }
   }
 
@@ -1293,9 +2012,7 @@ function parseSelectedSheet() {
     const row = rawMatrix[r];
     if (!row || row.every(c => String(c).trim() === '')) continue;
     const obj = {};
-    currentHeaders.forEach((h, idx) => {
-      obj[h] = row[idx];
-    });
+    currentHeaders.forEach((h, idx) => { obj[h] = row[idx]; });
     currentSheetRows.push(obj);
   }
 
@@ -1326,10 +2043,7 @@ function parseSelectedSheet() {
     let maxProdScore = -9999;
     currentHeaders.forEach(h => {
       const s = scoreProductColumn(h, currentSheetRows);
-      if (s > maxProdScore) {
-        maxProdScore = s;
-        bestProd = h;
-      }
+      if (s > maxProdScore) { maxProdScore = s; bestProd = h; }
     });
   }
 
@@ -1340,10 +2054,7 @@ function parseSelectedSheet() {
     currentHeaders.forEach(h => {
       if (h === bestProd) return;
       const s = scoreQtyColumn(h, currentSheetRows);
-      if (s > maxQtyScore) {
-        maxQtyScore = s;
-        bestQty = h;
-      }
+      if (s > maxQtyScore) { maxQtyScore = s; bestQty = h; }
     });
   }
 
@@ -1386,7 +2097,7 @@ function autoMatchTarget(rawName) {
   }
 
   if (norm.includes('CHOPP')) {
-    const choppItem = state.items.find(i => normalizeStr(i.produto).includes('CHOPP BRAHMA BARRIL'));
+    const choppItem = JB_INITIAL_DATA.find(i => normalizeStr(i.produto).includes('CHOPP BRAHMA BARRIL'));
     if (choppItem) {
       let factor = 0.006;
       if (norm.includes('500')) factor = 0.01;
@@ -1395,7 +2106,7 @@ function autoMatchTarget(rawName) {
     }
   }
 
-  for (const item of state.items) {
+  for (const item of JB_INITIAL_DATA) {
     const pNorm = normalizeStr(item.produto);
     if (norm === pNorm) return { targetType: 'item', targetId: item.id, factor: 1 };
   }
@@ -1407,7 +2118,7 @@ function autoMatchTarget(rawName) {
   const stopWords = new Set(['DE', 'DA', 'DO', 'COM', 'SEM', 'UN', 'CX', 'ML', 'LN', 'LONG', 'NECK', 'LATA', 'GARRAFA']);
   const tokens = norm.split(' ').filter(t => t.length >= 2 && !stopWords.has(t));
 
-  for (const item of state.items) {
+  for (const item of JB_INITIAL_DATA) {
     const pNorm = normalizeStr(item.produto);
     const pIsZero = pNorm.includes('ZERO') || pNorm.includes('SUGAR');
     const pIs600 = pNorm.includes('600');
@@ -1429,10 +2140,7 @@ function autoMatchTarget(rawName) {
     }
   }
 
-  if (bestItem) {
-    return { targetType: 'item', targetId: bestItem.id, factor: 1 };
-  }
-
+  if (bestItem) return { targetType: 'item', targetId: bestItem.id, factor: 1 };
   return { targetType: null, targetId: null, factor: 1 };
 }
 
@@ -1448,9 +2156,7 @@ function recomputeSalesMatches() {
     const qty = parsePtNumber(row[qtyCol]);
     if (qty <= 0) return;
 
-    if (!grouped.has(norm)) {
-      grouped.set(norm, { rawName, norm, qty: 0 });
-    }
+    if (!grouped.has(norm)) grouped.set(norm, { rawName, norm, qty: 0 });
     grouped.get(norm).qty += qty;
   });
 
@@ -1478,7 +2184,6 @@ function renderSalesPreview() {
   let linkedCount = 0;
   previewLines.forEach((line, idx) => {
     if (line.targetId) linkedCount++;
-
     const currentSelectVal = line.targetType && line.targetId ? `${line.targetType}:${line.targetId}` : '';
 
     let optionsHtml = `<option value="">-- Ignorar / Não abater --</option>`;
@@ -1491,7 +2196,7 @@ function renderSalesPreview() {
     optionsHtml += `</optgroup>`;
 
     optionsHtml += `<optgroup label="Itens Diretos do Estoque">`;
-    state.items.forEach(it => {
+    JB_INITIAL_DATA.forEach(it => {
       const val = `item:${it.id}`;
       const sel = currentSelectVal === val ? 'selected' : '';
       optionsHtml += `<option value="${val}" ${sel}>${it.produto} (${it.categoria})</option>`;
@@ -1503,7 +2208,7 @@ function renderSalesPreview() {
       const rec = recipes.find(r => r.id === line.targetId);
       if (rec && rec.ingredients.length > 0) {
         const parts = rec.ingredients.map(ing => {
-          const it = state.items.find(i => i.id === ing.itemId);
+          const it = JB_INITIAL_DATA.find(i => i.id === ing.itemId);
           const totalIng = +(line.qty * ing.factor).toFixed(4);
           return `• <strong>-${formatNumDisplay(totalIng)}</strong> ${it ? it.produto : 'Item'}`;
         });
@@ -1515,7 +2220,6 @@ function renderSalesPreview() {
     }
 
     const isItemSingle = line.targetType === 'item' && line.targetId;
-
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td style="font-weight:600;color:var(--cream-strong);">
@@ -1524,12 +2228,10 @@ function renderSalesPreview() {
       </td>
       <td class="num" style="font-weight:700;">${formatNumDisplay(line.qty)}</td>
       <td>
-        <select class="map-select" onchange="updateSalesLineTarget(${idx}, this.value)">
-          ${optionsHtml}
-        </select>
+        <select class="map-select" onchange="updateSalesLineTarget(${idx}, this.value)">${optionsHtml}</select>
       </td>
       <td class="num">
-        <input class="factor-input" type="number" step="0.0001" min="0" value="${line.factor}" ${isItemSingle ? '' : 'disabled'} title="${isItemSingle ? 'Fator por unidade vendida' : 'Definido pelos ingredientes da ficha técnica'}" onchange="updateSalesLineFactor(${idx}, this.value)" />
+        <input class="factor-input" type="number" step="0.0001" min="0" value="${line.factor}" ${isItemSingle ? '' : 'disabled'} onchange="updateSalesLineFactor(${idx}, this.value)" />
       </td>
       <td>${summaryHtml}</td>
     `;
@@ -1557,7 +2259,7 @@ function updateSalesLineTarget(idx, compositeVal) {
     } else {
       const numId = parseInt(tIdRaw, 10);
       line.targetId = numId;
-      const it = state.items.find(i => i.id === numId);
+      const it = JB_INITIAL_DATA.find(i => i.id === numId);
       if (it && normalizeStr(it.produto).includes('CHOPP BRAHMA BARRIL')) {
         line.factor = line.norm.includes('500') ? 0.01 : 0.006;
       } else {
@@ -1566,11 +2268,7 @@ function updateSalesLineTarget(idx, compositeVal) {
     }
   }
 
-  savedAliases[line.norm] = {
-    targetType: line.targetType,
-    targetId: line.targetId,
-    factor: line.factor
-  };
+  savedAliases[line.norm] = { targetType: line.targetType, targetId: line.targetId, factor: line.factor };
   saveAliases();
   renderSalesPreview();
 }
@@ -1581,16 +2279,13 @@ function updateSalesLineFactor(idx, val) {
   let f = parseFloat(val);
   if (isNaN(f) || f < 0) f = 0;
   line.factor = f;
-  savedAliases[line.norm] = {
-    targetType: line.targetType,
-    targetId: line.targetId,
-    factor: line.factor
-  };
+  savedAliases[line.norm] = { targetType: line.targetType, targetId: line.targetId, factor: line.factor };
   saveAliases();
   renderSalesPreview();
 }
 
 function applySalesDeduction() {
+  if (!currentUser || !currentUser.canEdit || selectedHouseId === 'all') return;
   const deductions = new Map();
   let linkedCount = 0;
 
@@ -1603,15 +2298,13 @@ function applySalesDeduction() {
         linkedCount++;
         rec.ingredients.forEach(ing => {
           if (ing.itemId && ing.factor > 0) {
-            const amt = line.qty * ing.factor;
-            deductions.set(ing.itemId, (deductions.get(ing.itemId) || 0) + amt);
+            deductions.set(ing.itemId, (deductions.get(ing.itemId) || 0) + line.qty * ing.factor);
           }
         });
       }
     } else if (line.targetType === 'item' && line.factor > 0) {
       linkedCount++;
-      const amt = line.qty * line.factor;
-      deductions.set(line.targetId, (deductions.get(line.targetId) || 0) + amt);
+      deductions.set(line.targetId, (deductions.get(line.targetId) || 0) + line.qty * line.factor);
     }
   });
 
@@ -1620,82 +2313,105 @@ function applySalesDeduction() {
     return;
   }
 
-  if (!confirm(`Confirmar a baixa automática de ${linkedCount} item(ns) vendido(s), abatendo ${deductions.size} insumo(s) distintos no estoque?`)) {
+  const hName = HOUSES.find(h => h.id === selectedHouseId).name;
+  if (!confirm(`Confirmar baixa automática na unidade ${hName} (${linkedCount} item(ns) vendido(s), abatendo ${deductions.size} insumo(s))?`)) {
     return;
   }
 
+  const targetItems = appState.houses[selectedHouseId].items;
   deductions.forEach((amt, itemId) => {
-    const item = state.items.find(i => i.id === itemId);
+    const item = targetItems.find(i => i.id === itemId);
     if (item) {
       const current = Number(item.contagemUn) || 0;
       item.contagemUn = Math.max(0, +(current - amt).toFixed(4));
     }
   });
 
-  saveState();
-  render();
+  saveMultiState();
+  renderAll();
   closeSalesModal();
-  showToast(`Baixa aplicada em ${deductions.size} insumo(s) do estoque!`);
+  showToast(`Baixa aplicada na unidade ${hName}!`);
 }
 
 /* ==================== EXPORTAÇÃO / BACKUP / RESET ==================== */
-
 function copyWhatsAppReport() {
   const text = document.getElementById('whatsappText').textContent;
-  navigator.clipboard.writeText(text).then(() => {
-    showToast('Relatório copiado para o WhatsApp!');
-  });
+  navigator.clipboard.writeText(text).then(() => showToast('Relatório copiado para o WhatsApp!'));
 }
 
 function exportCSV() {
-  const headers = ['Categoria','Produto','Unidade_Min','Contagem_UN','Fator_Cx','Equiv_Inteiro','Compras_04_12','Total_Disp','Minimo','Saldo','Falta_Comprar'];
+  const isConsolidated = selectedHouseId === 'all';
+  const houseLabel = isConsolidated ? 'consolidado_rede' : selectedHouseId;
+  const headers = ['Unidade','Categoria','Produto','Unidade_Min','Contagem_UN','Equiv_Inteiro','Compras','Total_Disp','Minimo','Saldo','Falta_Comprar'];
   const rows = [headers.join(';')];
-  state.items.forEach(item => {
-    const c = calcItem(item);
-    rows.push([
-      item.categoria, item.produto, item.unidadeMin,
-      String(c.contagem).replace('.', ','), c.fator, c.equivInt,
-      c.compras, c.totalDisp, c.minVal, c.saldo, c.faltam
-    ].join(';'));
-  });
+
+  if (isConsolidated) {
+    getConsolidatedItems().forEach(c => {
+      rows.push([
+        'REDE (4 CASAS)', c.categoria, c.produto, c.unidadeMin,
+        String(c.contagemUn).replace('.', ','), c.equivInt, c.comprasCx,
+        c.totalDisp, c.minVal, c.saldo, c.faltam
+      ].join(';'));
+    });
+  } else {
+    const hState = appState.houses[selectedHouseId];
+    const hName = HOUSES.find(h => h.id === selectedHouseId).name;
+    hState.items.forEach(item => {
+      const c = calcItemForHouse(item, hState.minProfile);
+      rows.push([
+        hName, item.categoria, item.produto, item.unidadeMin,
+        String(c.contagem).replace('.', ','), c.equivInt, c.compras,
+        c.totalDisp, c.minVal, c.saldo, c.faltam
+      ].join(';'));
+    });
+  }
+
   const blob = new Blob(["\uFEFF" + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'controle_estoque_ferreirinha_jb.csv';
+  a.download = `estoque_ferreirinha_${houseLabel}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }
 
 function exportJSON() {
-  const payload = { ...state, recipes };
+  const payload = { version: '2.0', appState, recipes, customPins, savedAliases };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'backup_estoque_ferreirinha_jb_' + new Date().toISOString().slice(0,10) + '.json';
+  a.download = 'backup_rede_ferreirinha_' + new Date().toISOString().slice(0,10) + '.json';
   a.click();
   URL.revokeObjectURL(url);
-  showToast('Backup JSON baixado!');
+  showToast('Backup completo das 4 unidades baixado!');
 }
 
 function importJSON(event) {
+  if (!currentUser || !currentUser.canEdit) return;
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (parsed && Array.isArray(parsed.items)) {
-        state = { profile: parsed.profile || 'cris', items: parsed.items };
-        if (Array.isArray(parsed.recipes)) {
-          recipes = parsed.recipes;
-          saveRecipes();
-        }
-        document.getElementById('profileSelect').value = state.profile;
-        saveState();
-        render();
+      if (parsed && parsed.appState && parsed.appState.houses) {
+        HOUSES.forEach(h => {
+          if (currentUser.houses.includes(h.id) && parsed.appState.houses[h.id]) {
+            appState.houses[h.id] = parsed.appState.houses[h.id];
+          }
+        });
+        if (Array.isArray(parsed.recipes)) { recipes = parsed.recipes; saveRecipes(); }
+        if (parsed.customPins && currentUser.roleType === 'ADM_GERAL') { customPins = parsed.customPins; savePins(); }
+        saveMultiState();
+        renderAll();
         showToast('Backup restaurado com sucesso!');
+      } else if (parsed && Array.isArray(parsed.items) && currentUser.houses.includes('jb')) {
+        // Compatibilidade com backup antigo do JB
+        appState.houses.jb = { minProfile: parsed.profile || 'cris', items: parsed.items };
+        saveMultiState();
+        renderAll();
+        showToast('Backup do Jardim Botânico restaurado!');
       }
     } catch (err) {
       alert('Arquivo de backup inválido.');
@@ -1705,17 +2421,25 @@ function importJSON(event) {
   event.target.value = '';
 }
 
-function resetData() {
-  if (!confirm('Restaurar a contagem de 03/12 com o pedido ajustado de 04/12 (Spaten 2cx | Cafés CX 10un)?')) return;
-  state.items = JSON.parse(JSON.stringify(INITIAL_DATA));
-  saveState();
-  render();
-  showToast('Dados restaurados!');
+function resetCurrentHouse() {
+  if (!currentUser || !currentUser.canEdit || selectedHouseId === 'all') return;
+  const hName = HOUSES.find(h => h.id === selectedHouseId).name;
+  const msg = selectedHouseId === 'jb'
+    ? 'Restaurar os dados originais de 03/12 + Pedido 04/12 do Jardim Botânico?'
+    : `Zerar todos os dados de contagem, compras e mínimos da unidade ${hName}?`;
+  if (!confirm(msg)) return;
+
+  appState.houses[selectedHouseId].items = selectedHouseId === 'jb'
+    ? JSON.parse(JSON.stringify(JB_INITIAL_DATA))
+    : buildEmptyHouseData();
+  saveMultiState();
+  renderAll();
+  showToast(`Unidade ${hName} atualizada!`);
 }
 
-loadState();
+loadAllData();
 initCategories();
-render();
+initLoginUI();
 </script>
 </body>
 </html>
