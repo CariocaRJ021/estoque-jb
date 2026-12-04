@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Ferreirinha — Controle Multi-Unidades & Perfis de Acesso (v2.0)</title>
+<title>Ferreirinha — Controle Multi-Unidades, Custos & Relatórios (v2.1)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -585,6 +585,113 @@
     padding: 10px; border-top: 1px solid rgba(40, 59, 48, 0.6);
   }
 
+
+  /* ==================== VALORAÇÃO FINANCEIRA & RELATÓRIO CUSTOMIZÁVEL ==================== */
+  .kpi.finance { border-left: 3px solid var(--gold); }
+  .kpi.finance .kpi-value { color: var(--gold); font-size: 1.55rem; }
+  .elyx-alert-banner {
+    background: rgba(224, 164, 56, 0.16);
+    border: 1px solid rgba(224, 164, 56, 0.55);
+    color: #fde68a;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.84rem;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .report-controls-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border-gold);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .report-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .report-mode-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mode-pill {
+    background: #0b120e;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.81rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+    font-family: inherit;
+  }
+  .mode-pill:hover { border-color: var(--gold); color: var(--cream-strong); }
+  .mode-pill.active {
+    background: linear-gradient(135deg, #2f6b43 0%, #204a2e 100%);
+    border-color: var(--gold);
+    color: var(--cream-strong);
+  }
+  .custom-picker-panel {
+    background: #0b120e;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .custom-picker-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 6px;
+    max-height: 210px;
+    overflow-y: auto;
+    margin-top: 8px;
+    padding-right: 4px;
+  }
+  .custom-item-chk {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.79rem;
+    color: var(--cream);
+    background: var(--surface-2);
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(40,59,48,0.7);
+    cursor: pointer;
+  }
+  .custom-item-chk:hover { border-color: var(--gold); }
+  .box-signal {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #93c5fd;
+    background: rgba(56, 189, 248, 0.13);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 1px 6px;
+    border-radius: 6px;
+    margin-top: 2px;
+  }
+  .zero-cost-warn {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #fcd34d;
+    background: rgba(224, 164, 56, 0.16);
+    border: 1px solid rgba(224, 164, 56, 0.45);
+    padding: 1px 6px;
+    border-radius: 6px;
+    margin-top: 2px;
+  }
+
   @media print {
     @page { size: A4 portrait; margin: 14mm; }
     body {
@@ -596,7 +703,7 @@
     }
     #viewReport { display: block !important; }
     .report-card { background: #ffffff !important; border: none !important; padding: 0 !important; }
-    .report-header { display: none !important; }
+    .report-header, .report-controls-box, .elyx-alert-banner { display: none !important; }
     .print-only-header {
       display: block !important; border-bottom: 2px solid #1b3b27;
       padding-bottom: 10px; margin-bottom: 14px;
@@ -727,8 +834,26 @@
     <span class="badge badge-warn">Bloqueado para Lançamentos</span>
   </div>
 
+  <!-- Lembrete Automático: Vodka Absolut Elyx sem custo cadastrado -->
+  <div id="elyxAlertBanner" class="elyx-alert-banner hidden">
+    <div id="elyxAlertText">
+      <strong>Lembrete de Custo Pendente:</strong> A <strong>VODKA ABSOLUT ELYX</strong> está ativa em estoque com custo unitário R$ 0,00. Informe o valor de compra na Planilha Operacional assim que disponível.
+    </div>
+    <span class="badge badge-warn">Custo R$ 0,00</span>
+  </div>
+
   <!-- KPIs -->
   <div class="kpis">
+    <div class="kpi finance">
+      <div class="kpi-label">Valor Estoque Físico (R$)</div>
+      <div class="kpi-value" id="kpiStockValue">R$ 0,00</div>
+      <div class="kpi-sub" id="kpiStockValueSub">Calculado pelo saldo unitário real</div>
+    </div>
+    <div class="kpi finance">
+      <div class="kpi-label">Estoque + Compras (R$)</div>
+      <div class="kpi-value" id="kpiTotalValue">R$ 0,00</div>
+      <div class="kpi-sub" id="kpiComprasValueSub">Compras em trânsito: R$ 0,00</div>
+    </div>
     <div class="kpi danger">
       <div class="kpi-label" id="kpiCritLabel">Itens Críticos (Faltam)</div>
       <div class="kpi-value" id="kpiCritCount">0</div>
@@ -754,7 +879,7 @@
   <!-- Abas -->
   <div class="tabs">
     <button class="tab-btn active" id="tabBtnReport" onclick="switchTab('report')">Relatório Gerencial</button>
-    <button class="tab-btn" id="tabBtnTable" onclick="switchTab('table')">Planilha Operacional (76 Itens)</button>
+    <button class="tab-btn" id="tabBtnTable" onclick="switchTab('table')">Planilha Operacional (116 Itens)</button>
     <button class="tab-btn" id="tabBtnRecipes" onclick="switchTab('recipes')">Fichas Técnicas de Drinks</button>
     <button class="tab-btn hidden" id="tabBtnUsers" onclick="switchTab('users')">Acessos & Senhas (10 Perfis)</button>
   </div>
@@ -770,11 +895,41 @@
       <div class="report-header">
         <div>
           <h2 style="font-size:1.15rem;color:var(--cream-strong);" id="reportHeading">Quadro Detalhado — Itens Críticos Pendentes</h2>
-          <p style="font-size:0.84rem;color:var(--muted);" id="reportSubheading">Resumo operacional de reposição da unidade</p>
+          <p style="font-size:0.84rem;color:var(--muted);" id="reportSubheading">Resumo operacional e financeiro da unidade</p>
         </div>
         <div class="report-actions">
           <button class="btn btn-pdf" onclick="downloadReportPDF()">Baixar PDF (Gerência)</button>
           <button class="btn btn-success" onclick="copyWhatsAppReport()">Copiar Texto (WhatsApp)</button>
+        </div>
+      </div>
+
+      <div class="report-controls-box">
+        <div class="report-controls-row">
+          <span style="font-size:0.8rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.04em;">Escopo do Relatório:</span>
+          <div class="report-mode-group">
+            <button type="button" class="mode-pill active" id="repMode_crit" onclick="setReportMode('crit')">Somente Críticos (Reposição)</button>
+            <button type="button" class="mode-pill" id="repMode_active" onclick="setReportMode('active')">Todos os Itens Ativos</button>
+            <button type="button" class="mode-pill" id="repMode_category" onclick="setReportMode('category')">Por Categoria</button>
+            <button type="button" class="mode-pill" id="repMode_custom" onclick="setReportMode('custom')">Produtos Selecionados</button>
+            <button type="button" class="mode-pill" id="repMode_all" onclick="setReportMode('all')">Catálogo Completo (116)</button>
+          </div>
+
+          <div id="repCatWrap" class="hidden" style="display:flex;align-items:center;gap:6px;margin-left:auto;">
+            <label style="font-size:0.8rem;color:var(--muted);">Categoria:</label>
+            <select id="repCatSelect" onchange="render()"></select>
+          </div>
+        </div>
+
+        <div id="repCustomWrap" class="custom-picker-panel hidden">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+            <input type="text" id="repCustomSearch" placeholder="Filtrar produtos para marcar no relatório..." oninput="renderCustomPicker()" style="min-width:260px;padding:6px 10px;font-size:0.82rem;" />
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span id="repCustomCount" style="font-size:0.79rem;color:var(--gold);font-weight:700;">0 selecionado(s)</span>
+              <button type="button" class="btn btn-sm" onclick="selectAllActiveInCustom()">Marcar Todos Ativos</button>
+              <button type="button" class="btn btn-sm" onclick="clearCustomReportSelection()">Limpar Seleção</button>
+            </div>
+          </div>
+          <div class="custom-picker-list" id="repCustomList"></div>
         </div>
       </div>
 
@@ -797,10 +952,12 @@
         <option value="ALL">Todas as Categorias</option>
       </select>
       <select id="statusFilter" onchange="render()">
-        <option value="ALL">Todos os Status</option>
+        <option value="ALL">Todos os Itens (116)</option>
+        <option value="ACTIVE">Somente Itens Ativos (Com Saldo/Mínimo/Compra)</option>
         <option value="CRIT">Somente Críticos (Comprar)</option>
         <option value="LIMIT">No Limite (Saldo = 0)</option>
         <option value="OK">Abastecidos (Saldo &gt; 0)</option>
+        <option value="ZERO_INACTIVE">Zerados / Não Utilizados</option>
       </select>
     </div>
 
@@ -945,7 +1102,7 @@
 
 <script>
 /* ==================== CATÁLOGO BASE & DADOS INICIAIS ==================== */
-const JB_INITIAL_DATA = [{"id": 1, "categoria": "GINS", "produto": "GIN BEEFEATER", "unidadeMin": "UN", "minCris": 7, "minFlavio": 6, "fator": 1, "contagemUn": 4.5, "comprasCx": 2}, {"id": 2, "categoria": "GINS", "produto": "GIN MARINA", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 6, "comprasCx": 2}, {"id": 3, "categoria": "GINS", "produto": "GIN HENDRICKS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 4, "categoria": "GINS", "produto": "GIN BEEFEATER PINK", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 5, "categoria": "VODKAS", "produto": "VODKA ABSOLUT ELYX", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 6, "categoria": "VODKAS", "produto": "VODKA ABSOLUT NATURAL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 8, "comprasCx": 0}, {"id": 7, "categoria": "VODKAS", "produto": "VODKA SMIRNOFF", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 12.5, "comprasCx": 0}, {"id": 8, "categoria": "CACHAÇAS", "produto": "CACHAÇA JOIA DA SERRA", "unidadeMin": "UN", "minCris": 4, "minFlavio": 4, "fator": 1, "contagemUn": 3, "comprasCx": 2}, {"id": 9, "categoria": "CACHAÇAS", "produto": "CACHAÇA SALINAS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 10, "categoria": "BITTERS", "produto": "CAMPARI", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 11, "categoria": "BITTERS", "produto": "APEROL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 7, "fator": 1, "contagemUn": 3, "comprasCx": 4}, {"id": 12, "categoria": "BITTERS", "produto": "ANGOSTURA AROMATIC", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 4, "comprasCx": 0}, {"id": 13, "categoria": "BITTERS", "produto": "ANGOSTURA ORANGE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 14, "categoria": "SAQUE", "produto": "SAKE AZUMA KIRIN SOFT", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 15, "categoria": "RUM", "produto": "RUM MALIBU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 16, "categoria": "RUM", "produto": "RUM BACARDI CARTA BLANCA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 17, "categoria": "BRANDY", "produto": "DOMECQ", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 18, "categoria": "LICORES", "produto": "LICOR 43 DIEGO ZAMORA", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 19, "categoria": "LICORES", "produto": "LICOR DON LUIZ", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1}, {"id": 20, "categoria": "LICORES", "produto": "LICOR COINTREAU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 21, "categoria": "LICORES", "produto": "LICOR BALLENA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3, "comprasCx": 0}, {"id": 22, "categoria": "LICORES", "produto": "LICOR CURAÇAU TRIPLE SEC FINO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 23, "categoria": "LICORES", "produto": "LICOR FIREBALL", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 24, "categoria": "LICORES", "produto": "LICOR DRAMBUIE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 25, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO SILVER", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 26, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO GOLD", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 27, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 8 ANOS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0.5, "comprasCx": 0}, {"id": 28, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 29, "categoria": "WHISKYS", "produto": "WHISKY JAMESON 750ML", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1}, {"id": 30, "categoria": "WHISKYS", "produto": "WHISKY JIM BEAM WHITE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 31, "categoria": "WHISKYS", "produto": "WHISKY CHIVAS 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 32, "categoria": "VERMOUTH", "produto": "VERMOUTH CINZANO ROSSO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 33, "categoria": "VERMOUTH", "produto": "VERMOUTH MARTINI EXTRA DRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 34, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 TANGERINA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 35, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MARACUJA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3.5, "comprasCx": 0}, {"id": 36, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MORANGO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 37, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MAÇA VERDE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 38, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 CRAMBERRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0, "comprasCx": 1}, {"id": 39, "categoria": "SOFT", "produto": "AGUA COM GAS", "unidadeMin": "CX (12un)", "minCris": 10, "minFlavio": 10, "fator": 12, "contagemUn": 156, "comprasCx": 0}, {"id": 40, "categoria": "SOFT", "produto": "AGUA SEM GAS", "unidadeMin": "CX (12un)", "minCris": 20, "minFlavio": 20, "fator": 12, "contagemUn": 180, "comprasCx": 0}, {"id": 41, "categoria": "SOFT", "produto": "COCA COLA", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 70, "comprasCx": 0}, {"id": 42, "categoria": "SOFT", "produto": "COCA ZERO", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 46, "comprasCx": 0}, {"id": 43, "categoria": "SOFT", "produto": "GUARANA", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 23, "comprasCx": 0}, {"id": 44, "categoria": "SOFT", "produto": "GUARANA ZERO", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 14, "comprasCx": 0}, {"id": 45, "categoria": "SOFT", "produto": "SUKITA UVA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 17, "comprasCx": 0}, {"id": 46, "categoria": "SOFT", "produto": "SUKITA LARANJA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 8, "comprasCx": 0}, {"id": 47, "categoria": "SOFT", "produto": "TONICA", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 43, "comprasCx": 0}, {"id": 48, "categoria": "SOFT", "produto": "TONICA ZERO", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 51, "comprasCx": 0}, {"id": 49, "categoria": "SOFT", "produto": "SODA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 6, "comprasCx": 0}, {"id": 50, "categoria": "SOFT", "produto": "SODA ZERO", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 0, "comprasCx": 0}, {"id": 51, "categoria": "SOFT", "produto": "H2OH", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 18, "comprasCx": 0}, {"id": 52, "categoria": "SOFT", "produto": "PEPSI", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 14, "comprasCx": 0}, {"id": 53, "categoria": "SOFT", "produto": "PEPSI BLACK", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 22, "comprasCx": 0}, {"id": 54, "categoria": "SOFT", "produto": "RED BULL TRADICIONAL", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 73, "comprasCx": 0}, {"id": 55, "categoria": "SOFT", "produto": "REDBULL FRUTAS VERMELHAS SUGARFREE", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 26, "comprasCx": 0}, {"id": 56, "categoria": "SOFT", "produto": "REDBULL MARACUJA E MELÃO", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 14, "comprasCx": 0}, {"id": 57, "categoria": "SOFT", "produto": "RED BULL MELANCIA", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 44, "comprasCx": 0}, {"id": 58, "categoria": "SOFT", "produto": "RED BULL TROPICAL", "unidadeMin": "CX (24un)", "minCris": 3, "minFlavio": 2, "fator": 24, "contagemUn": 86, "comprasCx": 0}, {"id": 59, "categoria": "SOFT", "produto": "RED BULL SUGAR FREE", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 24, "comprasCx": 0}, {"id": 60, "categoria": "SOFT", "produto": "CAPSULA CAFÉ CERRADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 90, "comprasCx": 0}, {"id": 61, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DARK", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 60, "comprasCx": 0}, {"id": 62, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DESCAFEINADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 20, "comprasCx": 0}, {"id": 63, "categoria": "CERVEJAS", "produto": "STELLA ARTOIS", "unidadeMin": "CX (24un)", "minCris": 5, "minFlavio": 5, "fator": 24, "contagemUn": 120, "comprasCx": 0}, {"id": 64, "categoria": "CERVEJAS", "produto": "STELLA PURO GOLD", "unidadeMin": "CX (24un)", "minCris": 40, "minFlavio": 40, "fator": 24, "contagemUn": 360, "comprasCx": 20}, {"id": 65, "categoria": "CERVEJAS", "produto": "CORONA", "unidadeMin": "CX (24un)", "minCris": 25, "minFlavio": 25, "fator": 24, "contagemUn": 288, "comprasCx": 15}, {"id": 66, "categoria": "CERVEJAS", "produto": "MICHELOB", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 2, "comprasCx": 2}, {"id": 67, "categoria": "CERVEJAS", "produto": "SPATEN", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 0, "comprasCx": 2}, {"id": 68, "categoria": "CERVEJAS", "produto": "CORONA ZERO", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 62, "comprasCx": 0}, {"id": 69, "categoria": "CERVEJAS", "produto": "CHOPP BRAHMA BARRIL", "unidadeMin": "UN (BARRIL)", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 3, "comprasCx": 1}, {"id": 70, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD ROSE", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 4, "comprasCx": 2}, {"id": 71, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD BRUT", "unidadeMin": "UN", "minCris": 12, "minFlavio": 12, "fator": 1, "contagemUn": 9, "comprasCx": 0}, {"id": 72, "categoria": "CERVEJA 600ML", "produto": "STELLA ARTOIS 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 38, "comprasCx": 0}, {"id": 73, "categoria": "CERVEJA 600ML", "produto": "ORIGINAL 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 29, "comprasCx": 0}, {"id": 74, "categoria": "CERVEJA 600ML", "produto": "CORONA 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 13, "comprasCx": 0}, {"id": 75, "categoria": "CERVEJA 600ML", "produto": "SPATEN 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 10, "comprasCx": 0}, {"id": 76, "categoria": "CERVEJA 600ML", "produto": "STELLA PURO GOLD 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 31, "comprasCx": 0}];
+const JB_INITIAL_DATA = [{"id": 1, "categoria": "GINS", "produto": "GIN BEEFEATER", "unidadeMin": "UN", "minCris": 7, "minFlavio": 6, "fator": 1, "contagemUn": 4.5, "comprasCx": 2, "custoUnit": 60.9}, {"id": 2, "categoria": "GINS", "produto": "GIN MARINA", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 6, "comprasCx": 2, "custoUnit": 39.9}, {"id": 3, "categoria": "GINS", "produto": "GIN HENDRICKS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0, "custoUnit": 169.0}, {"id": 4, "categoria": "GINS", "produto": "GIN BEEFEATER PINK", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 2.5, "comprasCx": 0, "custoUnit": 95.5}, {"id": 5, "categoria": "VODKAS", "produto": "VODKA ABSOLUT ELYX", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 1.5, "comprasCx": 0, "custoUnit": 0.0}, {"id": 6, "categoria": "VODKAS", "produto": "VODKA ABSOLUT NATURAL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 8, "comprasCx": 0, "custoUnit": 62.9}, {"id": 7, "categoria": "VODKAS", "produto": "VODKA SMIRNOFF", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 12.5, "comprasCx": 0, "custoUnit": 29.9}, {"id": 8, "categoria": "CACHAÇAS", "produto": "CACHAÇA JOIA DA SERRA", "unidadeMin": "UN", "minCris": 4, "minFlavio": 4, "fator": 1, "contagemUn": 3, "comprasCx": 2, "custoUnit": 27.9}, {"id": 9, "categoria": "CACHAÇAS", "produto": "CACHAÇA SALINAS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0, "custoUnit": 33.9}, {"id": 10, "categoria": "BITTERS", "produto": "CAMPARI", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0, "custoUnit": 43.0}, {"id": 11, "categoria": "BITTERS", "produto": "APEROL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 7, "fator": 1, "contagemUn": 3, "comprasCx": 4, "custoUnit": 42.9}, {"id": 12, "categoria": "BITTERS", "produto": "ANGOSTURA AROMATIC", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 4, "comprasCx": 0, "custoUnit": 94.9}, {"id": 13, "categoria": "BITTERS", "produto": "ANGOSTURA ORANGE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0, "custoUnit": 94.9}, {"id": 14, "categoria": "SAQUE", "produto": "SAKE AZUMA KIRIN SOFT", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0, "custoUnit": 22.9}, {"id": 15, "categoria": "RUM", "produto": "RUM MALIBU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0, "custoUnit": 55.0}, {"id": 16, "categoria": "RUM", "produto": "RUM BACARDI CARTA BLANCA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0, "custoUnit": 33.9}, {"id": 17, "categoria": "BRANDY", "produto": "DOMECQ", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0, "custoUnit": 47.0}, {"id": 18, "categoria": "LICORES", "produto": "LICOR 43 DIEGO ZAMORA", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0, "custoUnit": 134.9}, {"id": 19, "categoria": "LICORES", "produto": "LICOR DON LUIZ", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1, "custoUnit": 59.9}, {"id": 20, "categoria": "LICORES", "produto": "LICOR COINTREAU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0, "custoUnit": 100.0}, {"id": 21, "categoria": "LICORES", "produto": "LICOR BALLENA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3, "comprasCx": 0, "custoUnit": 114.9}, {"id": 22, "categoria": "LICORES", "produto": "LICOR CURAÇAU TRIPLE SEC FINO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0, "custoUnit": 44.9}, {"id": 23, "categoria": "LICORES", "produto": "LICOR FIREBALL", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0, "custoUnit": 73.9}, {"id": 24, "categoria": "LICORES", "produto": "LICOR DRAMBUIE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0, "custoUnit": 149.9}, {"id": 25, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO SILVER", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0, "custoUnit": 108.9}, {"id": 26, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO GOLD", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0, "custoUnit": 108.9}, {"id": 27, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 8 ANOS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0.5, "comprasCx": 0, "custoUnit": 82.9}, {"id": 28, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 0, "custoUnit": 82.9}, {"id": 29, "categoria": "WHISKYS", "produto": "WHISKY JAMESON 750ML", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1, "custoUnit": 169.9}, {"id": 30, "categoria": "WHISKYS", "produto": "WHISKY JIM BEAM WHITE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0, "custoUnit": 89.9}, {"id": 31, "categoria": "WHISKYS", "produto": "WHISKY CHIVAS 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0, "custoUnit": 116.0}, {"id": 32, "categoria": "VERMOUTH", "produto": "VERMOUTH CINZANO ROSSO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0, "custoUnit": 34.9}, {"id": 33, "categoria": "VERMOUTH", "produto": "VERMOUTH MARTINI EXTRA DRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0, "custoUnit": 34.9}, {"id": 34, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 TANGERINA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0, "custoUnit": 69.9}, {"id": 35, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MARACUJA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3.5, "comprasCx": 0, "custoUnit": 69.9}, {"id": 36, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MORANGO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0, "custoUnit": 69.9}, {"id": 37, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MAÇA VERDE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0, "custoUnit": 69.9}, {"id": 38, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 CRAMBERRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0, "comprasCx": 1, "custoUnit": 69.9}, {"id": 39, "categoria": "SOFT", "produto": "AGUA COM GAS", "unidadeMin": "CX (12un)", "minCris": 10, "minFlavio": 10, "fator": 12, "contagemUn": 156, "comprasCx": 0, "custoUnit": 1.45}, {"id": 40, "categoria": "SOFT", "produto": "AGUA SEM GAS", "unidadeMin": "CX (12un)", "minCris": 20, "minFlavio": 20, "fator": 12, "contagemUn": 180, "comprasCx": 0, "custoUnit": 1.45}, {"id": 41, "categoria": "SOFT", "produto": "COCA COLA", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 70, "comprasCx": 0, "custoUnit": 3.33}, {"id": 42, "categoria": "SOFT", "produto": "COCA ZERO", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 46, "comprasCx": 0, "custoUnit": 3.33}, {"id": 43, "categoria": "SOFT", "produto": "GUARANA", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 23, "comprasCx": 0, "custoUnit": 2.71}, {"id": 44, "categoria": "SOFT", "produto": "GUARANA ZERO", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 14, "comprasCx": 0, "custoUnit": 2.71}, {"id": 45, "categoria": "SOFT", "produto": "SUKITA UVA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 17, "comprasCx": 0, "custoUnit": 2.82}, {"id": 46, "categoria": "SOFT", "produto": "SUKITA LARANJA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 8, "comprasCx": 0, "custoUnit": 2.82}, {"id": 47, "categoria": "SOFT", "produto": "TONICA", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 43, "comprasCx": 0, "custoUnit": 2.75}, {"id": 48, "categoria": "SOFT", "produto": "TONICA ZERO", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 51, "comprasCx": 0, "custoUnit": 2.75}, {"id": 49, "categoria": "SOFT", "produto": "SODA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 6, "comprasCx": 0, "custoUnit": 2.4}, {"id": 50, "categoria": "SOFT", "produto": "SODA ZERO", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 0, "comprasCx": 0, "custoUnit": 3.3}, {"id": 51, "categoria": "SOFT", "produto": "H2OH", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 18, "comprasCx": 0, "custoUnit": 3.34}, {"id": 52, "categoria": "SOFT", "produto": "PEPSI", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 14, "comprasCx": 0, "custoUnit": 3.29}, {"id": 53, "categoria": "SOFT", "produto": "PEPSI BLACK", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 22, "comprasCx": 0, "custoUnit": 3.29}, {"id": 54, "categoria": "SOFT", "produto": "RED BULL TRADICIONAL", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 73, "comprasCx": 0, "custoUnit": 7.9}, {"id": 55, "categoria": "SOFT", "produto": "REDBULL FRUTAS VERMELHAS SUGARFREE", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 26, "comprasCx": 0, "custoUnit": 7.9}, {"id": 56, "categoria": "SOFT", "produto": "REDBULL MARACUJA E MELÃO", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 14, "comprasCx": 0, "custoUnit": 7.9}, {"id": 57, "categoria": "SOFT", "produto": "RED BULL MELANCIA", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 44, "comprasCx": 0, "custoUnit": 7.9}, {"id": 58, "categoria": "SOFT", "produto": "RED BULL TROPICAL", "unidadeMin": "CX (24un)", "minCris": 3, "minFlavio": 2, "fator": 24, "contagemUn": 86, "comprasCx": 0, "custoUnit": 7.9}, {"id": 59, "categoria": "SOFT", "produto": "RED BULL SUGAR FREE", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 24, "comprasCx": 0, "custoUnit": 7.9}, {"id": 60, "categoria": "SOFT", "produto": "CAPSULA CAFÉ CERRADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 90, "comprasCx": 0, "custoUnit": 2.5}, {"id": 61, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DARK", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 60, "comprasCx": 0, "custoUnit": 2.5}, {"id": 62, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DESCAFEINADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 20, "comprasCx": 0, "custoUnit": 2.5}, {"id": 63, "categoria": "CERVEJAS", "produto": "STELLA ARTOIS", "unidadeMin": "CX (24un)", "minCris": 5, "minFlavio": 5, "fator": 24, "contagemUn": 120, "comprasCx": 0, "custoUnit": 6.1}, {"id": 64, "categoria": "CERVEJAS", "produto": "STELLA PURO GOLD", "unidadeMin": "CX (24un)", "minCris": 40, "minFlavio": 40, "fator": 24, "contagemUn": 360, "comprasCx": 20, "custoUnit": 6.29}, {"id": 65, "categoria": "CERVEJAS", "produto": "CORONA", "unidadeMin": "CX (24un)", "minCris": 25, "minFlavio": 25, "fator": 24, "contagemUn": 288, "comprasCx": 15, "custoUnit": 6.29}, {"id": 66, "categoria": "CERVEJAS", "produto": "MICHELOB", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 2, "comprasCx": 2, "custoUnit": 5.26}, {"id": 67, "categoria": "CERVEJAS", "produto": "SPATEN", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 0, "comprasCx": 2, "custoUnit": 5.25}, {"id": 68, "categoria": "CERVEJAS", "produto": "CORONA ZERO", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 62, "comprasCx": 0, "custoUnit": 6.4}, {"id": 69, "categoria": "CERVEJAS", "produto": "CHOPP BRAHMA BARRIL", "unidadeMin": "UN (BARRIL)", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 3, "comprasCx": 1, "custoUnit": 690.0}, {"id": 70, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD ROSE", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 4, "comprasCx": 2, "custoUnit": 32.9}, {"id": 71, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD BRUT", "unidadeMin": "UN", "minCris": 12, "minFlavio": 12, "fator": 1, "contagemUn": 9, "comprasCx": 0, "custoUnit": 32.9}, {"id": 72, "categoria": "CERVEJA 600ML", "produto": "STELLA ARTOIS 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 38, "comprasCx": 0, "custoUnit": 7.75}, {"id": 73, "categoria": "CERVEJA 600ML", "produto": "ORIGINAL 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 29, "comprasCx": 0, "custoUnit": 7.75}, {"id": 74, "categoria": "CERVEJA 600ML", "produto": "CORONA 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 13, "comprasCx": 0, "custoUnit": 7.75}, {"id": 75, "categoria": "CERVEJA 600ML", "produto": "SPATEN 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 10, "comprasCx": 0, "custoUnit": 7.75}, {"id": 76, "categoria": "CERVEJA 600ML", "produto": "STELLA PURO GOLD 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 31, "comprasCx": 0, "custoUnit": 7.75}, {"id": 77, "categoria": "VODKAS", "produto": "VODKA ORLOFF 1L", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 29.9}, {"id": 78, "categoria": "VODKAS", "produto": "VODKA ORLOFF 1.5L", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 128.9}, {"id": 79, "categoria": "WHISKYS", "produto": "WHISKY BLACK & WHITE", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 59.3}, {"id": 80, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 10 ANOS", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 129.9}, {"id": 81, "categoria": "CERVEJAS", "produto": "BECKS", "unidadeMin": "CX (24un)", "minCris": 0, "minFlavio": 0, "fator": 24, "contagemUn": 0, "comprasCx": 0, "custoUnit": 5.09}, {"id": 82, "categoria": "CERVEJAS", "produto": "CERVEJA PATAGONIA IPA", "unidadeMin": "CX (24un)", "minCris": 0, "minFlavio": 0, "fator": 24, "contagemUn": 0, "comprasCx": 0, "custoUnit": 6.47}, {"id": 83, "categoria": "CERVEJAS", "produto": "CERVEJA PATAGONIA LAGGER", "unidadeMin": "CX (24un)", "minCris": 0, "minFlavio": 0, "fator": 24, "contagemUn": 0, "comprasCx": 0, "custoUnit": 6.47}, {"id": 84, "categoria": "CERVEJAS", "produto": "CERVEJA GOOSE IPA", "unidadeMin": "CX (24un)", "minCris": 0, "minFlavio": 0, "fator": 24, "contagemUn": 0, "comprasCx": 0, "custoUnit": 6.47}, {"id": 85, "categoria": "CERVEJAS", "produto": "CERVEJA COLORADO APPIA", "unidadeMin": "CX (24un)", "minCris": 0, "minFlavio": 0, "fator": 24, "contagemUn": 0, "comprasCx": 0, "custoUnit": 6.47}, {"id": 86, "categoria": "CERVEJAS", "produto": "CERVEJA COLORADO RIBEIRÃO", "unidadeMin": "CX (24un)", "minCris": 0, "minFlavio": 0, "fator": 24, "contagemUn": 0, "comprasCx": 0, "custoUnit": 6.47}, {"id": 87, "categoria": "VINHOS BRANCOS", "produto": "V. ARESTI CHARDONNAY", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 44.9}, {"id": 88, "categoria": "VINHOS BRANCOS", "produto": "V. ARCAIA PINOT GRIGIO", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 74.9}, {"id": 89, "categoria": "VINHOS BRANCOS", "produto": "V. CHABLIS BRANCO", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 245.0}, {"id": 90, "categoria": "VINHOS BRANCOS", "produto": "V. HUMB. CANALE DENARIO SAUV. BLANC", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 62.9}, {"id": 91, "categoria": "VINHOS BRANCOS", "produto": "V. AZUL DE VENTOZELO BRANCO", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 74.9}, {"id": 92, "categoria": "VINHOS BRANCOS", "produto": "ATAMISQUE SERBAL CHARDONNAY", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 74.9}, {"id": 93, "categoria": "VINHOS BRANCOS", "produto": "VILA ROSA BRANCO", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 74.9}, {"id": 94, "categoria": "VINHOS BRANCOS", "produto": "ARESTI SAUV. BLANC", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 74.9}, {"id": 95, "categoria": "VINHOS BRANCOS", "produto": "CABINA 56 ARESTI CHARDONNAY", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 74.9}, {"id": 96, "categoria": "VINHOS ROSES", "produto": "ADELE ROSE", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 59.9}, {"id": 97, "categoria": "VINHOS ROSES", "produto": "V. ARCAIA PINOT GRIGIO ROSE", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 169.9}, {"id": 98, "categoria": "VINHOS ROSES", "produto": "V. M DE MINUTY ROSE", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 59.9}, {"id": 99, "categoria": "VINHOS ROSES", "produto": "V. VILLA ROSA COLHEITA ROSE", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 59.9}, {"id": 100, "categoria": "VINHOS ROSES", "produto": "V. ARESTI GRENACHE ROSE", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 59.9}, {"id": 101, "categoria": "VINHOS TINTOS", "produto": "V. ARESTI CAB. SAUVIGNON", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 48.9}, {"id": 102, "categoria": "VINHOS TINTOS", "produto": "ARESTI CABINA 56 CARMENERE", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 48.9}, {"id": 103, "categoria": "VINHOS TINTOS", "produto": "V. HUMB. CANALE DENÁRIO MALBEC", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 48.9}, {"id": 104, "categoria": "VINHOS TINTOS", "produto": "V. AZUL DE VENTOZELO TINTO", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 59.9}, {"id": 105, "categoria": "VINHOS TINTOS", "produto": "V. TTO BURDIZZO PRIMITIVO", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 74.9}, {"id": 106, "categoria": "VINHOS TINTOS", "produto": "V. ATAMISQUE SERBAL", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 79.9}, {"id": 107, "categoria": "VINHOS TINTOS", "produto": "V. ALJIBES VA TEMPRANILLO", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 69.9}, {"id": 108, "categoria": "VINHOS TINTOS", "produto": "V. CATALPA MALBEC", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 129.9}, {"id": 109, "categoria": "VINHOS TINTOS", "produto": "LOS ALJIBES TEMPRANILLO", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 129.9}, {"id": 110, "categoria": "VINHOS TINTOS", "produto": "ARESTI E. S. CABERNET SAUV. 187", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 16.9}, {"id": 111, "categoria": "VINHOS TINTOS", "produto": "DENARIO HUMB. PINOT NOIR", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 16.9}, {"id": 112, "categoria": "VINHOS TINTOS", "produto": "VILA ROSA TINTO", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 59.9}, {"id": 113, "categoria": "VINHOS TINTOS", "produto": "ARESTI RESERVA CARMENERE", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 59.9}, {"id": 114, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ARESTI MANDALA ROSE", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 32.9}, {"id": 115, "categoria": "VINHOS TAÇA", "produto": "V. ARESTI ROSE 187", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 16.9}, {"id": 116, "categoria": "VINHOS TAÇA", "produto": "V. ARESTI BRANCO 187", "unidadeMin": "UN", "minCris": 0, "minFlavio": 0, "fator": 1, "contagemUn": 0, "comprasCx": 0, "custoUnit": 16.9}];
 
 function buildEmptyHouseData() {
   return JB_INITIAL_DATA.map(it => ({
@@ -990,12 +1147,15 @@ const DEFAULT_ACCESS_PROFILES = [
   { id: 'ger_leblon', label: 'Gerencial — Leblon', roleType: 'GER_LOCAL', houses: ['leblon'], canEdit: false, isGeneral: false, defaultPin: '2004' }
 ];
 
-const MULTI_STORAGE_KEY = 'estoque_ferreirinha_multi_v20';
+const MULTI_STORAGE_KEY = 'estoque_ferreirinha_multi_v21';
 const ALIAS_STORAGE_KEY = 'estoque_jb_sales_aliases_v2';
 const RECIPES_STORAGE_KEY = 'estoque_jb_recipes_v1';
 const COL_PREFS_STORAGE_KEY = 'estoque_jb_col_prefs_v1';
 const PINS_STORAGE_KEY = 'estoque_ferreirinha_pins_v20';
 const SESSION_KEY = 'estoque_ferreirinha_session_v20';
+
+let reportMode = 'crit'; // 'crit' | 'active' | 'category' | 'custom' | 'all'
+let customReportIds = new Set();
 
 let appState = {
   houses: {
@@ -1018,29 +1178,58 @@ let currentHeaders = [];
 let previewLines = [];
 
 /* ==================== INICIALIZAÇÃO & PERSISTÊNCIA ==================== */
+function mergeWithBaseCatalog(savedItems, isJB) {
+  const savedByName = new Map();
+  if (Array.isArray(savedItems)) {
+    savedItems.forEach(s => {
+      if (s && s.produto) savedByName.set(String(s.produto).trim().toUpperCase(), s);
+    });
+  }
+  return JB_INITIAL_DATA.map(base => {
+    const prev = savedByName.get(String(base.produto).trim().toUpperCase());
+    if (prev) {
+      return {
+        ...base,
+        minCris: prev.minCris !== undefined ? prev.minCris : (isJB ? base.minCris : 0),
+        minFlavio: prev.minFlavio !== undefined ? prev.minFlavio : (isJB ? base.minFlavio : 0),
+        fator: prev.fator !== undefined ? prev.fator : base.fator,
+        contagemUn: prev.contagemUn !== undefined ? prev.contagemUn : (isJB ? base.contagemUn : 0),
+        comprasCx: prev.comprasCx !== undefined ? prev.comprasCx : (isJB ? base.comprasCx : 0),
+        custoUnit: (prev.custoUnit !== undefined && prev.custoUnit > 0) ? prev.custoUnit : base.custoUnit
+      };
+    }
+    return isJB
+      ? { ...base }
+      : { ...base, minCris: 0, minFlavio: 0, contagemUn: 0, comprasCx: 0 };
+  });
+}
+
 function loadAllData() {
   try {
-    const savedMulti = localStorage.getItem(MULTI_STORAGE_KEY);
+    const savedMulti = localStorage.getItem(MULTI_STORAGE_KEY) || localStorage.getItem('estoque_ferreirinha_multi_v20');
     if (savedMulti) {
       const parsed = JSON.parse(savedMulti);
       if (parsed && parsed.houses) {
         HOUSES.forEach(h => {
-          if (parsed.houses[h.id] && Array.isArray(parsed.houses[h.id].items) && parsed.houses[h.id].items.length === JB_INITIAL_DATA.length) {
-            appState.houses[h.id] = parsed.houses[h.id];
+          if (parsed.houses[h.id] && Array.isArray(parsed.houses[h.id].items)) {
+            appState.houses[h.id] = {
+              minProfile: parsed.houses[h.id].minProfile || 'cris',
+              items: mergeWithBaseCatalog(parsed.houses[h.id].items, h.id === 'jb')
+            };
           }
         });
       }
+      saveMultiState();
     } else {
-      // Migrar dados existentes do Jardim Botânico (v1.5 / v1.6) automaticamente
       const legacyJB = localStorage.getItem('estoque_jb_v15_ferreirinha')
         || localStorage.getItem('estoque_jb_v14_recipes_chopp50l')
         || localStorage.getItem('estoque_jb_v13_sales_chopp50l');
       if (legacyJB) {
         const parsedJB = JSON.parse(legacyJB);
-        if (parsedJB && Array.isArray(parsedJB.items) && parsedJB.items.length === JB_INITIAL_DATA.length) {
+        if (parsedJB && Array.isArray(parsedJB.items)) {
           appState.houses.jb = {
             minProfile: parsedJB.profile || 'cris',
-            items: parsedJB.items
+            items: mergeWithBaseCatalog(parsedJB.items, true)
           };
         }
       }
@@ -1230,20 +1419,53 @@ function renderHousesBar() {
 }
 
 /* ==================== CÁLCULOS POR UNIDADE & CONSOLIDADO ==================== */
+function formatBRL(val) {
+  const num = Number(val) || 0;
+  return 'R$ ' + num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 function calcItemForHouse(item, minProfile) {
   const minVal = minProfile === 'cris' ? item.minCris : item.minFlavio;
   const fator = Math.max(1, Number(item.fator) || 1);
   const contagem = Math.max(0, Number(item.contagemUn) || 0);
   const compras = Math.max(0, Math.floor(Number(item.comprasCx) || 0));
+  const custoUnit = Math.max(0, Number(item.custoUnit) || 0);
+
+  // Arredondamento para baixo apenas para visualização operacional de caixas
   const equivInt = Math.floor(contagem / fator);
   const totalDisp = equivInt + compras;
   const saldo = totalDisp - minVal;
   const faltam = saldo < 0 ? Math.abs(saldo) : 0;
-  return { minVal, fator, contagem, compras, equivInt, totalDisp, saldo, faltam };
+
+  // Cálculo financeiro em R$ usa a quantidade unitária REAL em estoque
+  const valorEstoque = +(contagem * custoUnit).toFixed(2);
+  const valorCompras = +(compras * fator * custoUnit).toFixed(2);
+  const valorTotal = +(valorEstoque + valorCompras).toFixed(2);
+
+  // Sinalização de caixas fechadas + avulsas quando comprado por caixa (fator > 1)
+  const caixasFechadas = fator > 1 ? Math.floor(contagem / fator) : 0;
+  const unidAvulsas = fator > 1 ? +(contagem - caixasFechadas * fator).toFixed(4) : contagem;
+  const valorCaixa = +(custoUnit * fator).toFixed(2);
+  let boxSignalText = '';
+  if (fator > 1 && contagem > 0) {
+    if (caixasFechadas > 0 && unidAvulsas > 0) {
+      boxSignalText = `${caixasFechadas} cx fechada(s) (${formatBRL(valorCaixa)}/cx) + ${formatNumDisplay(unidAvulsas)} un`;
+    } else if (caixasFechadas > 0) {
+      boxSignalText = `${caixasFechadas} cx fechada(s) (${formatBRL(valorCaixa)}/cx)`;
+    } else {
+      boxSignalText = `${formatNumDisplay(unidAvulsas)} un avulsa(s) (< 1 cx)`;
+    }
+  }
+
+  const isActive = contagem > 0 || compras > 0 || minVal > 0;
+  return {
+    minVal, fator, contagem, compras, equivInt, totalDisp, saldo, faltam,
+    custoUnit, valorEstoque, valorCompras, valorTotal,
+    caixasFechadas, unidAvulsas, valorCaixa, boxSignalText, isActive
+  };
 }
 
 function getConsolidatedItems() {
-  // Consolida os 76 itens somando as 4 casas
   return JB_INITIAL_DATA.map((baseItem, idx) => {
     let contagemUn = 0;
     let comprasCx = 0;
@@ -1251,17 +1473,23 @@ function getConsolidatedItems() {
     let totalDisp = 0;
     let minVal = 0;
     let faltamPorCasa = 0;
+    let valorEstoque = 0;
+    let valorCompras = 0;
+    let custoRef = baseItem.custoUnit || 0;
     const breakdown = [];
 
     HOUSES.forEach(h => {
       const hState = appState.houses[h.id];
       const it = hState.items[idx];
       const c = calcItemForHouse(it, hState.minProfile);
+      if (c.custoUnit > 0) custoRef = c.custoUnit;
       contagemUn += c.contagem;
       comprasCx += c.compras;
       equivInt += c.equivInt;
       totalDisp += c.totalDisp;
       minVal += c.minVal;
+      valorEstoque += c.valorEstoque;
+      valorCompras += c.valorCompras;
       if (c.faltam > 0) {
         faltamPorCasa += c.faltam;
         breakdown.push(`${h.short}: +${c.faltam}`);
@@ -1269,8 +1497,24 @@ function getConsolidatedItems() {
     });
 
     const saldo = totalDisp - minVal;
+    const fator = Math.max(1, Number(baseItem.fator) || 1);
+    const caixasFechadas = fator > 1 ? Math.floor(contagemUn / fator) : 0;
+    const unidAvulsas = fator > 1 ? +(contagemUn - caixasFechadas * fator).toFixed(4) : contagemUn;
+    const valorCaixa = +(custoRef * fator).toFixed(2);
+    let boxSignalText = '';
+    if (fator > 1 && contagemUn > 0) {
+      if (caixasFechadas > 0 && unidAvulsas > 0) {
+        boxSignalText = `${caixasFechadas} cx fechada(s) + ${formatNumDisplay(unidAvulsas)} un`;
+      } else if (caixasFechadas > 0) {
+        boxSignalText = `${caixasFechadas} cx fechada(s)`;
+      } else {
+        boxSignalText = `${formatNumDisplay(unidAvulsas)} un avulsa(s)`;
+      }
+    }
+
     return {
       ...baseItem,
+      custoUnit: custoRef,
       contagemUn,
       comprasCx,
       equivInt,
@@ -1278,6 +1522,11 @@ function getConsolidatedItems() {
       minVal,
       saldo,
       faltam: faltamPorCasa,
+      valorEstoque: +valorEstoque.toFixed(2),
+      valorCompras: +valorCompras.toFixed(2),
+      valorTotal: +(valorEstoque + valorCompras).toFixed(2),
+      boxSignalText,
+      isActive: contagemUn > 0 || comprasCx > 0 || minVal > 0,
       breakdownText: breakdown.join(' | ')
     };
   });
@@ -1285,13 +1534,76 @@ function getConsolidatedItems() {
 
 function initCategories() {
   const sel = document.getElementById('catFilter');
+  const repCatSel = document.getElementById('repCatSelect');
   const cats = [...new Set(JB_INITIAL_DATA.map(i => i.categoria))];
   cats.forEach(c => {
     const opt = document.createElement('option');
     opt.value = c;
     opt.textContent = c;
     sel.appendChild(opt);
+
+    const opt2 = document.createElement('option');
+    opt2.value = c;
+    opt2.textContent = c;
+    repCatSel.appendChild(opt2);
   });
+}
+
+function setReportMode(mode) {
+  reportMode = mode;
+  ['crit', 'active', 'category', 'custom', 'all'].forEach(m => {
+    const btn = document.getElementById('repMode_' + m);
+    if (btn) btn.classList.toggle('active', m === mode);
+  });
+  document.getElementById('repCatWrap').classList.toggle('hidden', mode !== 'category');
+  document.getElementById('repCustomWrap').classList.toggle('hidden', mode !== 'custom');
+  if (mode === 'custom') renderCustomPicker();
+  render();
+}
+
+function renderCustomPicker() {
+  const listEl = document.getElementById('repCustomList');
+  if (!listEl) return;
+  const q = (document.getElementById('repCustomSearch').value || '').toLowerCase().trim();
+  listEl.innerHTML = '';
+
+  JB_INITIAL_DATA.forEach(it => {
+    if (q && !it.produto.toLowerCase().includes(q) && !it.categoria.toLowerCase().includes(q)) return;
+    const lbl = document.createElement('label');
+    lbl.className = 'custom-item-chk';
+    const checked = customReportIds.has(it.id) ? 'checked' : '';
+    lbl.innerHTML = `<input type="checkbox" ${checked} onchange="toggleCustomReportItem(${it.id}, this.checked)" /> <span><strong>${it.produto}</strong> <span style="color:var(--muted);">(${it.categoria})</span></span>`;
+    listEl.appendChild(lbl);
+  });
+  document.getElementById('repCustomCount').textContent = `${customReportIds.size} selecionado(s)`;
+}
+
+function toggleCustomReportItem(id, isChecked) {
+  if (isChecked) customReportIds.add(id);
+  else customReportIds.delete(id);
+  document.getElementById('repCustomCount').textContent = `${customReportIds.size} selecionado(s)`;
+  render();
+}
+
+function selectAllActiveInCustom() {
+  const isCons = selectedHouseId === 'all';
+  if (isCons) {
+    getConsolidatedItems().forEach(c => { if (c.isActive) customReportIds.add(c.id); });
+  } else {
+    const hState = appState.houses[selectedHouseId];
+    hState.items.forEach(it => {
+      const c = calcItemForHouse(it, hState.minProfile);
+      if (c.isActive) customReportIds.add(it.id);
+    });
+  }
+  renderCustomPicker();
+  render();
+}
+
+function clearCustomReportSelection() {
+  customReportIds.clear();
+  renderCustomPicker();
+  render();
 }
 
 function changeMinProfile() {
@@ -1312,6 +1624,9 @@ function updateField(id, field, val) {
   if (field === 'comprasCx' || field === 'minCris' || field === 'minFlavio' || field === 'fator') {
     num = Math.floor(num);
     if (field === 'fator' && num < 1) num = 1;
+  }
+  if (field === 'custoUnit') {
+    num = +num.toFixed(2);
   }
   if (field === 'minEdit') {
     if (hState.minProfile === 'cris') item.minCris = num;
@@ -1414,9 +1729,11 @@ function render() {
   const canEditHere = currentUser && currentUser.canEdit && !isConsolidated;
 
   let critCount = 0, limitCount = 0, okCount = 0, missingTotal = 0;
-  const criticalList = [];
+  let totalStockBRL = 0, totalComprasBRL = 0;
+  let elyxZeroQty = 0;
+  const evaluatedRows = [];
 
-  // Cabeçalho da Planilha Operacional
+  // Cabeçalho da Planilha Operacional com colunas financeiras (Custo Unit. e Valor Estoque R$)
   const opHead = document.getElementById('opTableHead');
   if (isConsolidated) {
     opHead.innerHTML = `
@@ -1425,6 +1742,8 @@ function render() {
         <th class="col-produto">Produto</th>
         <th class="center">Unid. Mín.</th>
         <th class="num">Contagem Total (UN)</th>
+        <th class="num">Custo Unit.</th>
+        <th class="num">Valor Estoque (R$)</th>
         <th class="num">Equiv. Total</th>
         <th class="num">Compras Total</th>
         <th class="num">Disp. Rede</th>
@@ -1440,6 +1759,8 @@ function render() {
         <th class="col-produto">Produto</th>
         <th class="center">Unid. Mín.</th>
         <th class="num">Contagem (UN)</th>
+        <th class="num">Custo Unit. (R$)</th>
+        <th class="num">Valor Estoque (R$)</th>
         <th class="num">Fator Cx</th>
         <th class="num">Equiv. cx/un (Int.)</th>
         <th class="num">Compras (cx/un)</th>
@@ -1457,38 +1778,54 @@ function render() {
   if (isConsolidated) {
     const consItems = getConsolidatedItems();
     consItems.forEach(c => {
+      totalStockBRL += c.valorEstoque;
+      totalComprasBRL += c.valorCompras;
+      if (c.produto === 'VODKA ABSOLUT ELYX' && c.contagemUn > 0 && c.custoUnit === 0) {
+        elyxZeroQty += c.contagemUn;
+      }
+
       if (c.faltam > 0) {
         critCount++;
         missingTotal += c.faltam;
-        criticalList.push({ item: c, c });
-      } else if (c.saldo === 0) {
+      } else if (c.saldo === 0 && c.isActive) {
         limitCount++;
-      } else {
+      } else if (c.saldo > 0) {
         okCount++;
       }
 
+      evaluatedRows.push({ item: c, c });
+
       if (search && !c.produto.toLowerCase().includes(search) && !c.categoria.toLowerCase().includes(search)) return;
       if (cat !== 'ALL' && c.categoria !== cat) return;
+      if (statusF === 'ACTIVE' && !c.isActive) return;
+      if (statusF === 'ZERO_INACTIVE' && c.isActive) return;
       if (statusF === 'CRIT' && c.faltam <= 0) return;
-      if (statusF === 'LIMIT' && c.saldo !== 0) return;
+      if (statusF === 'LIMIT' && !(c.saldo === 0 && c.isActive)) return;
       if (statusF === 'OK' && (c.faltam > 0 || c.saldo <= 0)) return;
 
       let badge = '';
       if (c.faltam > 0) {
         badge = `<span class="badge badge-danger">COMPRAR +${c.faltam}</span><div style="font-size:0.71rem;color:var(--gold);margin-top:2px;">${c.breakdownText}</div>`;
+      } else if (!c.isActive) {
+        badge = `<span class="badge" style="background:rgba(158,176,163,0.12);color:var(--muted);">ZERADO / INATIVO</span>`;
       } else if (c.saldo === 0) {
         badge = `<span class="badge badge-warn">NO LIMITE (0)</span>`;
       } else {
         badge = `<span class="badge badge-ok">OK (+${c.saldo})</span>`;
       }
 
+      const boxNote = c.boxSignalText ? `<div class="box-signal">${c.boxSignalText}</div>` : '';
+      const zeroWarn = (c.contagemUn > 0 && c.custoUnit === 0) ? `<div class="zero-cost-warn">Custo R$ 0,00 pendente</div>` : '';
+
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td style="color:var(--muted);font-size:0.8rem;">${c.categoria}</td>
-        <td class="col-produto" style="font-weight:600;color:var(--cream-strong);">${c.produto}</td>
+        <td class="col-produto" style="font-weight:600;color:var(--cream-strong);">${c.produto}${boxNote}${zeroWarn}</td>
         <td class="center" style="font-size:0.8rem;color:var(--muted);">${c.unidadeMin}</td>
         <td class="num">${formatNumDisplay(c.contagemUn)}</td>
-        <td class="num" style="font-weight:700;color:var(--gold);">${c.equivInt}</td>
+        <td class="num" style="color:var(--muted);">${formatBRL(c.custoUnit)}</td>
+        <td class="num" style="font-weight:700;color:var(--gold);">${formatBRL(c.valorEstoque)}</td>
+        <td class="num" style="font-weight:700;color:var(--cream);">${c.equivInt}</td>
         <td class="num">${c.comprasCx}</td>
         <td class="num" style="font-weight:700;">${c.totalDisp}</td>
         <td class="num">${c.minVal}</td>
@@ -1501,25 +1838,36 @@ function render() {
     const hState = appState.houses[selectedHouseId];
     hState.items.forEach(item => {
       const c = calcItemForHouse(item, hState.minProfile);
+      totalStockBRL += c.valorEstoque;
+      totalComprasBRL += c.valorCompras;
+      if (item.produto === 'VODKA ABSOLUT ELYX' && c.contagem > 0 && c.custoUnit === 0) {
+        elyxZeroQty += c.contagem;
+      }
+
       if (c.saldo < 0) {
         critCount++;
         missingTotal += c.faltam;
-        criticalList.push({ item, c });
-      } else if (c.saldo === 0) {
+      } else if (c.saldo === 0 && c.isActive) {
         limitCount++;
-      } else {
+      } else if (c.saldo > 0) {
         okCount++;
       }
 
+      evaluatedRows.push({ item, c });
+
       if (search && !item.produto.toLowerCase().includes(search) && !item.categoria.toLowerCase().includes(search)) return;
       if (cat !== 'ALL' && item.categoria !== cat) return;
+      if (statusF === 'ACTIVE' && !c.isActive) return;
+      if (statusF === 'ZERO_INACTIVE' && c.isActive) return;
       if (statusF === 'CRIT' && c.saldo >= 0) return;
-      if (statusF === 'LIMIT' && c.saldo !== 0) return;
+      if (statusF === 'LIMIT' && !(c.saldo === 0 && c.isActive)) return;
       if (statusF === 'OK' && c.saldo <= 0) return;
 
       let badge = '';
       if (c.saldo < 0) {
         badge = `<span class="badge badge-danger">COMPRAR +${c.faltam}</span>`;
+      } else if (!c.isActive) {
+        badge = `<span class="badge" style="background:rgba(158,176,163,0.12);color:var(--muted);">ZERADO / INATIVO</span>`;
       } else if (c.saldo === 0) {
         badge = `<span class="badge badge-warn">NO LIMITE (0)</span>`;
       } else {
@@ -1533,14 +1881,19 @@ function render() {
            <button class="step-btn" onclick="stepCompras(${item.id}, 1)">+</button>`
         : `<span style="font-weight:700;">${c.compras}</span>`;
 
+      const boxNote = c.boxSignalText ? `<div class="box-signal">${c.boxSignalText}</div>` : '';
+      const zeroWarn = (c.contagem > 0 && c.custoUnit === 0) ? `<div class="zero-cost-warn">Custo R$ 0,00 pendente</div>` : '';
+
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td style="color:var(--muted);font-size:0.8rem;">${item.categoria}</td>
-        <td class="col-produto" style="font-weight:600;color:var(--cream-strong);">${item.produto}</td>
+        <td class="col-produto" style="font-weight:600;color:var(--cream-strong);">${item.produto}${boxNote}${zeroWarn}</td>
         <td class="center" style="font-size:0.8rem;color:var(--muted);">${item.unidadeMin}</td>
         <td class="num"><input class="cell-input" type="number" step="0.01" min="0" value="${Number(c.contagem.toFixed(4))}" ${disAttr} onchange="updateField(${item.id}, 'contagemUn', this.value)" /></td>
+        <td class="num"><input class="cell-input" style="width:78px;" type="number" step="0.01" min="0" value="${c.custoUnit.toFixed(2)}" ${disAttr} onchange="updateField(${item.id}, 'custoUnit', this.value)" /></td>
+        <td class="num" style="font-weight:700;color:var(--gold);">${formatBRL(c.valorEstoque)}</td>
         <td class="num"><input class="cell-input" style="width:54px;" type="number" step="1" min="1" value="${c.fator}" ${disAttr} onchange="updateField(${item.id}, 'fator', this.value)" /></td>
-        <td class="num" style="font-weight:700;color:var(--gold);">${c.equivInt}</td>
+        <td class="num" style="font-weight:700;color:var(--cream);">${c.equivInt}</td>
         <td class="num"><div class="step-group">${stepBtns}</div></td>
         <td class="num" style="font-weight:700;">${c.totalDisp}</td>
         <td class="num"><input class="cell-input" style="width:56px;" type="number" step="1" min="0" value="${c.minVal}" ${disAttr} onchange="updateField(${item.id}, 'minEdit', this.value)" /></td>
@@ -1551,19 +1904,58 @@ function render() {
     });
   }
 
+  // Atualizar alerta da Absolut Elyx
+  const elyxBanner = document.getElementById('elyxAlertBanner');
+  if (elyxZeroQty > 0) {
+    elyxBanner.classList.remove('hidden');
+    document.getElementById('elyxAlertText').innerHTML =
+      `<strong>Lembrete de Custo Pendente:</strong> A <strong>VODKA ABSOLUT ELYX</strong> está ativa com <strong>${formatNumDisplay(elyxZeroQty)} un</strong> em estoque, mas seu custo unitário está zerado (R$ 0,00). Atualize o preço de compra na Planilha Operacional quando tiver o valor.`;
+  } else {
+    elyxBanner.classList.add('hidden');
+  }
+
+  // Atualizar KPIs financeiros e operacionais
+  document.getElementById('kpiStockValue').textContent = formatBRL(totalStockBRL);
+  document.getElementById('kpiTotalValue').textContent = formatBRL(totalStockBRL + totalComprasBRL);
+  document.getElementById('kpiComprasValueSub').textContent = `Compras em trânsito: ${formatBRL(totalComprasBRL)}`;
+
   document.getElementById('kpiCritCount').textContent = critCount;
   document.getElementById('kpiMissingTotal').textContent = missingTotal;
   document.getElementById('kpiLimitCount').textContent = limitCount;
   document.getElementById('kpiOkCount').textContent = okCount;
-  document.getElementById('tabBtnReport').textContent = `Relatório Gerencial (${critCount} Itens Críticos)`;
   document.getElementById('tabBtnRecipes').textContent = `Fichas Técnicas de Drinks (${recipes.length})`;
 
-  // Renderizar Relatório Gerencial
+  // Filtrar linhas para o Relatório Gerencial conforme o escopo escolhido
+  let reportList = [];
+  let reportScopeTitle = '';
+  if (reportMode === 'crit') {
+    reportList = evaluatedRows.filter(r => r.c.faltam > 0);
+    reportList.sort((a, b) => b.c.faltam - a.c.faltam || a.item.categoria.localeCompare(b.item.categoria));
+    reportScopeTitle = 'Itens Críticos Pendentes';
+  } else if (reportMode === 'active') {
+    reportList = evaluatedRows.filter(r => r.c.isActive);
+    reportScopeTitle = 'Todos os Itens Ativos';
+  } else if (reportMode === 'category') {
+    const chosenCat = document.getElementById('repCatSelect').value;
+    reportList = evaluatedRows.filter(r => r.item.categoria === chosenCat);
+    reportScopeTitle = `Categoria: ${chosenCat}`;
+  } else if (reportMode === 'custom') {
+    reportList = evaluatedRows.filter(r => customReportIds.has(r.item.id));
+    reportScopeTitle = `Produtos Selecionados (${reportList.length})`;
+  } else {
+    reportList = [...evaluatedRows];
+    reportScopeTitle = 'Catálogo Completo (116 Itens)';
+  }
+
+  document.getElementById('tabBtnReport').textContent = `Relatório Gerencial (${reportList.length} Itens)`;
+
   const houseLabel = isConsolidated ? 'Consolidado Rede (4 Casas)' : HOUSES.find(h => h.id === selectedHouseId).name;
-  document.getElementById('reportHeading').textContent = `Quadro Detalhado — Itens Críticos (${houseLabel})`;
-  document.getElementById('reportSubheading').textContent = isConsolidated
-    ? 'Soma das necessidades de compra das 4 unidades (Jardim Botânico, Méier, Gávea e Leblon)'
-    : `Unidade: ${houseLabel} • ${isHousePopulated(selectedHouseId) ? 'Dados operacionais ativos' : 'Unidade aguardando alimentação inicial de estoque e mínimos'}`;
+  const repStockBRL = reportList.reduce((acc, r) => acc + r.c.valorEstoque, 0);
+  const repComprasBRL = reportList.reduce((acc, r) => acc + r.c.valorCompras, 0);
+
+  document.getElementById('reportHeading').textContent = `Relatório Gerencial — ${reportScopeTitle} (${houseLabel})`;
+  document.getElementById('reportSubheading').textContent =
+    `Unidade: ${houseLabel} • ${reportList.length} item(ns) exibido(s) • Valor físico do recorte: ${formatBRL(repStockBRL)} • Compras: ${formatBRL(repComprasBRL)}`;
 
   const repHead = document.getElementById('reportTableHead');
   if (isConsolidated) {
@@ -1572,12 +1964,14 @@ function render() {
         <th>Categoria</th>
         <th class="col-produto">Produto</th>
         <th class="num">Contagem Rede</th>
+        <th class="num">Custo Unit.</th>
+        <th class="num">Valor Estoque (R$)</th>
         <th class="num">Equiv. Rede</th>
         <th class="num">Compras Rede</th>
         <th class="num">Disp. Rede</th>
         <th class="num">Mín. Rede</th>
         <th class="num">Falta Comprar</th>
-        <th>Unidade / Detalhe por Casa</th>
+        <th>Unidade / Detalhe</th>
       </tr>
     `;
   } else {
@@ -1586,60 +1980,73 @@ function render() {
         <th>Categoria</th>
         <th class="col-produto">Produto</th>
         <th class="num">Contagem (UN)</th>
+        <th class="num">Custo Unit.</th>
+        <th class="num">Valor Estoque (R$)</th>
         <th class="num">Equiv. Inteiro</th>
         <th class="num">Compra</th>
         <th class="num">Total Disp.</th>
         <th class="num">Mínimo</th>
         <th class="num">Falta Comprar</th>
-        <th>Unidade</th>
+        <th>Unidade / Caixas</th>
       </tr>
     `;
   }
 
-  criticalList.sort((a, b) => b.c.faltam - a.c.faltam || a.item.categoria.localeCompare(b.item.categoria));
   const repBody = document.getElementById('reportTableBody');
   repBody.innerHTML = '';
 
   const lines = [
-    `*FERREIRINHA ${houseLabel.toUpperCase()} — PENDÊNCIAS DE REPOSIÇÃO*`,
-    `Itens críticos: ${criticalList.length} | Volume pendente: ${missingTotal} cx/un`,
+    `*FERREIRINHA ${houseLabel.toUpperCase()} — RELATÓRIO (${reportScopeTitle.toUpperCase()})*`,
+    `Itens listados: ${reportList.length} | Valor estoque físico: *${formatBRL(repStockBRL)}*`,
     `----------------------------------------`
   ];
 
-  if (criticalList.length === 0) {
-    const emptyMsg = (!isConsolidated && !isHousePopulated(selectedHouseId))
-      ? `Unidade ${houseLabel} ainda está zerada. Alimente a Contagem e o Mínimo na aba Planilha Operacional.`
-      : `Nenhum item crítico! Estoque 100% abastecido.`;
-    repBody.innerHTML = `<tr><td colspan="9" class="center" style="padding:24px;color:var(--ok);font-weight:700;">${emptyMsg}</td></tr>`;
+  if (reportList.length === 0) {
+    const emptyMsg = reportMode === 'custom'
+      ? `Nenhum produto marcado. Use os checkboxes acima para selecionar os itens que deseja enviar no relatório.`
+      : (reportMode === 'crit'
+        ? `Nenhum item crítico pendente nesta unidade!`
+        : `Nenhum item encontrado para o filtro selecionado.`);
+    repBody.innerHTML = `<tr><td colspan="11" class="center" style="padding:24px;color:var(--ok);font-weight:700;">${emptyMsg}</td></tr>`;
     lines.push(emptyMsg);
   } else {
-    criticalList.forEach(({ item, c }) => {
+    reportList.forEach(({ item, c }) => {
       const contagemVal = isConsolidated ? c.contagemUn : c.contagem;
       const comprasVal = isConsolidated ? c.comprasCx : c.compras;
+      const boxInfoHtml = c.boxSignalText ? `<div class="box-signal">${c.boxSignalText}</div>` : '';
       const unitInfo = isConsolidated
-        ? `${item.unidadeMin} <span style="color:var(--gold);font-size:0.75rem;">(${c.breakdownText})</span>`
-        : item.unidadeMin;
+        ? `${item.unidadeMin}${boxInfoHtml}${c.breakdownText ? `<div style="color:var(--gold);font-size:0.74rem;">${c.breakdownText}</div>` : ''}`
+        : `${item.unidadeMin}${boxInfoHtml}`;
+
+      const faltaHtml = c.faltam > 0
+        ? `<span style="font-weight:800;color:var(--danger);">+${c.faltam}</span>`
+        : `<span style="color:var(--ok);font-weight:700;">OK</span>`;
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td style="color:var(--muted);font-size:0.8rem;">${item.categoria}</td>
         <td class="col-produto" style="font-weight:700;color:var(--cream-strong);">${item.produto}</td>
         <td class="num">${formatNumDisplay(contagemVal)} un</td>
+        <td class="num" style="color:var(--muted);">${formatBRL(c.custoUnit)}</td>
+        <td class="num" style="font-weight:700;color:var(--gold);">${formatBRL(c.valorEstoque)}</td>
         <td class="num" style="font-weight:700;">${c.equivInt}</td>
         <td class="num" style="color:var(--gold);font-weight:600;">+${comprasVal}</td>
         <td class="num" style="font-weight:700;">${c.totalDisp}</td>
         <td class="num">${c.minVal}</td>
-        <td class="num deficit-cell" style="font-weight:800;color:var(--danger);">+${c.faltam}</td>
+        <td class="num deficit-cell">${faltaHtml}</td>
         <td style="font-size:0.8rem;color:var(--muted);">${unitInfo}</td>
       `;
       repBody.appendChild(tr);
 
-      const extra = isConsolidated ? ` [${c.breakdownText}]` : '';
-      lines.push(`• *${item.produto}* (${item.categoria}): Falta *${c.faltam} ${item.unidadeMin}*${extra}`);
+      const boxTxt = c.boxSignalText ? ` [${c.boxSignalText}]` : '';
+      const extraHouse = (isConsolidated && c.breakdownText) ? ` (${c.breakdownText})` : '';
+      const statusTxt = c.faltam > 0 ? `Falta *${c.faltam} ${item.unidadeMin}*` : `Saldo: ${c.saldo > 0 ? '+' + c.saldo : c.saldo}`;
+      lines.push(`• *${item.produto}* (${item.categoria}): ${formatNumDisplay(contagemVal)} un = *${formatBRL(c.valorEstoque)}* | ${statusTxt}${boxTxt}${extraHouse}`);
     });
   }
 
-  document.getElementById('whatsappText').textContent = lines.join('\n');
+  document.getElementById('whatsappText').textContent = lines.join('
+');
 }
 
 /* ==================== GESTÃO DE USUÁRIOS & SENHAS (ADM GERAL) ==================== */
@@ -2342,14 +2749,19 @@ function copyWhatsAppReport() {
 function exportCSV() {
   const isConsolidated = selectedHouseId === 'all';
   const houseLabel = isConsolidated ? 'consolidado_rede' : selectedHouseId;
-  const headers = ['Unidade','Categoria','Produto','Unidade_Min','Contagem_UN','Equiv_Inteiro','Compras','Total_Disp','Minimo','Saldo','Falta_Comprar'];
+  const headers = ['Unidade','Categoria','Produto','Unidade_Min','Contagem_UN','Custo_Unit_BRL','Valor_Estoque_BRL','Sinal_Caixas','Equiv_Inteiro','Compras','Valor_Compras_BRL','Total_Disp','Minimo','Saldo','Falta_Comprar'];
   const rows = [headers.join(';')];
 
   if (isConsolidated) {
     getConsolidatedItems().forEach(c => {
       rows.push([
         'REDE (4 CASAS)', c.categoria, c.produto, c.unidadeMin,
-        String(c.contagemUn).replace('.', ','), c.equivInt, c.comprasCx,
+        String(c.contagemUn).replace('.', ','),
+        c.custoUnit.toFixed(2).replace('.', ','),
+        c.valorEstoque.toFixed(2).replace('.', ','),
+        c.boxSignalText || '-',
+        c.equivInt, c.comprasCx,
+        c.valorCompras.toFixed(2).replace('.', ','),
         c.totalDisp, c.minVal, c.saldo, c.faltam
       ].join(';'));
     });
@@ -2360,7 +2772,12 @@ function exportCSV() {
       const c = calcItemForHouse(item, hState.minProfile);
       rows.push([
         hName, item.categoria, item.produto, item.unidadeMin,
-        String(c.contagem).replace('.', ','), c.equivInt, c.compras,
+        String(c.contagem).replace('.', ','),
+        c.custoUnit.toFixed(2).replace('.', ','),
+        c.valorEstoque.toFixed(2).replace('.', ','),
+        c.boxSignalText || '-',
+        c.equivInt, c.compras,
+        c.valorCompras.toFixed(2).replace('.', ','),
         c.totalDisp, c.minVal, c.saldo, c.faltam
       ].join(';'));
     });
