@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Controle de Estoque & Compras — Jardim Botânico (Atualizado 04/12)</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.14);
+    --warn: #f59e0b;
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --ok: #10b981;
+    --ok-bg: rgba(16, 185, 129, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 20px;
+  }
+  .container { max-width: 1380px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 16px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 24px; margin-bottom: 20px;
+  }
+  .title-block h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+  .title-block p { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  select, input[type="text"], input[type="number"] {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; outline: none;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-success { background: #059669; border-color: #059669; color: #fff; }
+  .btn-success:hover { background: #047857; color: #fff; }
+  .btn-pdf { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .btn-pdf:hover { background: #b91c1c; color: #fff; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 20px;
+  }
+  .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .kpi-value { font-size: 1.75rem; font-weight: 800; margin-top: 4px; }
+  .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+  .kpi.danger .kpi-value { color: var(--danger); }
+  .kpi.warn .kpi-value { color: var(--warn); }
+  .kpi.ok .kpi-value { color: var(--ok); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+  .tab-btn {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem;
+  }
+  .tab-btn.active { background: var(--surface-2); border-color: var(--border); color: var(--accent); }
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center;
+  }
+  .table-wrap {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th {
+    background: #0f172a; color: var(--muted); font-weight: 600; text-align: left;
+    padding: 12px 12px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid rgba(51, 65, 85, 0.5); vertical-align: middle; }
+  tr:hover td { background: rgba(30, 41, 59, 0.55); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .center { text-align: center; }
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+  }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(245,158,11,0.35); }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(16,185,129,0.35); }
+  .cell-input {
+    width: 72px; text-align: right; padding: 5px 8px; font-weight: 600;
+  }
+  .step-group { display: inline-flex; align-items: center; gap: 4px; }
+  .step-btn {
+    width: 26px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-weight: 700; cursor: pointer;
+  }
+  .step-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .report-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+  }
+  .report-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 16px;
+  }
+  .report-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  pre.whatsapp-box {
+    background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85rem; color: #e2e8f0; white-space: pre-wrap; margin-top: 16px;
+  }
+  .hidden { display: none; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: #059669; color: #fff;
+    padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 0.9rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4); opacity: 0; transition: 0.25s; pointer-events: none; z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+  .print-only-header { display: none; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 14mm; }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      padding: 0 !important;
+      font-size: 11pt;
+    }
+    header, .kpis, .tabs, #viewTable, .report-actions, .whatsapp-box, .toast {
+      display: none !important;
+    }
+    #viewReport {
+      display: block !important;
+    }
+    .report-card {
+      background: #ffffff !important;
+      border: none !important;
+      padding: 0 !important;
+    }
+    .report-header {
+      display: none !important;
+    }
+    .print-only-header {
+      display: block !important;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .print-only-header h1 {
+      font-size: 16pt;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .print-only-header p {
+      font-size: 9.5pt;
+      color: #334155;
+    }
+    .table-wrap {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 4px !important;
+      overflow: visible !important;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+    th {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-bottom: 1.5px solid #64748b !important;
+      padding: 7px 8px !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    td {
+      color: #0f172a !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      padding: 6px 8px !important;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .deficit-cell {
+      color: #b91c1c !important;
+      font-weight: 800 !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-block">
+      <h1>Controle de Estoque & Compras — Jardim Botânico</h1>
+      <p>Base: Contagem 03/12 + Pedido 04/12/2026 (Spaten 2cx • Puro Gold 20cx • Cafés CX 10un) • Arredondamento inteiro para baixo</p>
+    </div>
+    <div class="header-actions">
+      <label style="font-size:0.82rem;color:var(--muted);">Perfil Mínimo:</label>
+      <select id="profileSelect" onchange="changeProfile()">
+        <option value="cris">Padrão Cris / Bar (259 total)</option>
+        <option value="flavio">Padrão Flávio / Estoque (258 total)</option>
+      </select>
+      <button class="btn btn-pdf" onclick="downloadReportPDF()">Baixar Quadro Crítico (PDF)</button>
+      <button class="btn" onclick="exportCSV()">Exportar CSV</button>
+      <button class="btn" onclick="exportJSON()">Backup</button>
+      <label class="btn" style="cursor:pointer;">
+        Restaurar Backup
+        <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+      </label>
+      <button class="btn" onclick="resetData()">Restaurar Pedido 04/12</button>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi danger">
+      <div class="kpi-label">Itens Críticos (Ainda Faltam)</div>
+      <div class="kpi-value" id="kpiCritCount">21</div>
+      <div class="kpi-sub">Produtos com saldo negativo após pedido 04/12</div>
+    </div>
+    <div class="kpi danger">
+      <div class="kpi-label">Total a Comprar (Inteiro)</div>
+      <div class="kpi-value" id="kpiMissingTotal">35</div>
+      <div class="kpi-sub">Soma exata de caixas/unidades pendentes</div>
+    </div>
+    <div class="kpi warn">
+      <div class="kpi-label">Itens no Limite (Saldo = 0)</div>
+      <div class="kpi-value" id="kpiLimitCount">33</div>
+      <div class="kpi-sub">Cobertos exatamente no mínimo</div>
+    </div>
+    <div class="kpi ok">
+      <div class="kpi-label">Itens Abastecidos (Saldo &gt; 0)</div>
+      <div class="kpi-value" id="kpiOkCount">22</div>
+      <div class="kpi-sub">Com margem positiva para o fim de semana</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBtnReport" onclick="switchTab('report')">Relatório Gerencial (21 Itens Críticos)</button>
+    <button class="tab-btn" id="tabBtnTable" onclick="switchTab('table')">Planilha Operacional (76 Itens)</button>
+  </div>
+
+  <div id="viewReport">
+    <div class="report-card">
+      <div class="print-only-header">
+        <h1>Relatório Gerencial de Reposição — Pendências Pós-Pedido 04/12</h1>
+        <p id="printMetaInfo">Unidade: Jardim Botânico • Gerado automaticamente pelo Controle de Estoque</p>
+      </div>
+
+      <div class="report-header">
+        <div>
+          <h2 style="font-size:1.15rem;">Quadro Detalhado — Itens Críticos Pendentes (Pós-Pedido 04/12)</h2>
+          <p style="font-size:0.85rem;color:var(--muted);">Spaten 2 cx • Puro Gold 20 cx • Cápsulas de café ajustadas para CX (10un)</p>
+        </div>
+        <div class="report-actions">
+          <button class="btn btn-pdf" onclick="downloadReportPDF()">Baixar PDF (Gerência)</button>
+          <button class="btn btn-success" onclick="copyWhatsAppReport()">Copiar Texto (WhatsApp)</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Produto</th>
+              <th class="num">Contagem 03/12</th>
+              <th class="num">Equiv. Inteiro</th>
+              <th class="num">Compra 04/12</th>
+              <th class="num">Total Disp.</th>
+              <th class="num">Mínimo</th>
+              <th class="num">Falta Comprar</th>
+              <th>Unidade</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+
+      <pre class="whatsapp-box" id="whatsappText"></pre>
+    </div>
+  </div>
+
+  <div id="viewTable" class="hidden">
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Buscar produto..." oninput="render()" style="min-width:240px;" />
+      <select id="catFilter" onchange="render()">
+        <option value="ALL">Todas as Categorias</option>
+      </select>
+      <select id="statusFilter" onchange="render()">
+        <option value="ALL">Todos os Status</option>
+        <option value="CRIT">Somente Críticos (Comprar)</option>
+        <option value="LIMIT">No Limite (Saldo = 0)</option>
+        <option value="OK">Abastecidos (Saldo &gt; 0)</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Categoria</th>
+            <th>Produto</th>
+            <th class="center">Unid. Mín.</th>
+            <th class="num">Contagem (UN)</th>
+            <th class="num">Fator Cx</th>
+            <th class="num">Equiv. cx/un (Int.)</th>
+            <th class="num">Compras (cx/un)</th>
+            <th class="num">Total Disp.</th>
+            <th class="num">Mínimo</th>
+            <th class="num">Saldo</th>
+            <th class="center">Status / Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Ação concluída!</div>
+
+<script>
+const INITIAL_DATA = [{"id": 1, "categoria": "GINS", "produto": "GIN BEEFEATER", "unidadeMin": "UN", "minCris": 7, "minFlavio": 6, "fator": 1, "contagemUn": 4.5, "comprasCx": 2}, {"id": 2, "categoria": "GINS", "produto": "GIN MARINA", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 6, "comprasCx": 2}, {"id": 3, "categoria": "GINS", "produto": "GIN HENDRICKS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 4, "categoria": "GINS", "produto": "GIN BEEFEATER PINK", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 5, "categoria": "VODKAS", "produto": "VODKA ABSOLUT ELYX", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 6, "categoria": "VODKAS", "produto": "VODKA ABSOLUT NATURAL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 8, "comprasCx": 0}, {"id": 7, "categoria": "VODKAS", "produto": "VODKA SMIRNOFF", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 12.5, "comprasCx": 0}, {"id": 8, "categoria": "CACHAÇAS", "produto": "CACHAÇA JOIA DA SERRA", "unidadeMin": "UN", "minCris": 4, "minFlavio": 4, "fator": 1, "contagemUn": 3, "comprasCx": 2}, {"id": 9, "categoria": "CACHAÇAS", "produto": "CACHAÇA SALINAS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 10, "categoria": "BITTERS", "produto": "CAMPARI", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 11, "categoria": "BITTERS", "produto": "APEROL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 7, "fator": 1, "contagemUn": 3, "comprasCx": 4}, {"id": 12, "categoria": "BITTERS", "produto": "ANGOSTURA AROMATIC", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 4, "comprasCx": 0}, {"id": 13, "categoria": "BITTERS", "produto": "ANGOSTURA ORANGE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 14, "categoria": "SAQUE", "produto": "SAKE AZUMA KIRIN SOFT", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 15, "categoria": "RUM", "produto": "RUM MALIBU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 16, "categoria": "RUM", "produto": "RUM BACARDI CARTA BLANCA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 17, "categoria": "BRANDY", "produto": "DOMECQ", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 18, "categoria": "LICORES", "produto": "LICOR 43 DIEGO ZAMORA", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 19, "categoria": "LICORES", "produto": "LICOR DON LUIZ", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1}, {"id": 20, "categoria": "LICORES", "produto": "LICOR COINTREAU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 21, "categoria": "LICORES", "produto": "LICOR BALLENA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3, "comprasCx": 0}, {"id": 22, "categoria": "LICORES", "produto": "LICOR CURAÇAU TRIPLE SEC FINO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 23, "categoria": "LICORES", "produto": "LICOR FIREBALL", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 24, "categoria": "LICORES", "produto": "LICOR DRAMBUIE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 25, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO SILVER", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 26, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO GOLD", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 27, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 8 ANOS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0.5, "comprasCx": 0}, {"id": 28, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 29, "categoria": "WHISKYS", "produto": "WHISKY JAMESON 750ML", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1}, {"id": 30, "categoria": "WHISKYS", "produto": "WHISKY JIM BEAM WHITE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 31, "categoria": "WHISKYS", "produto": "WHISKY CHIVAS 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 32, "categoria": "VERMOUTH", "produto": "VERMOUTH CINZANO ROSSO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 33, "categoria": "VERMOUTH", "produto": "VERMOUTH MARTINI EXTRA DRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 34, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 TANGERINA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 35, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MARACUJA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3.5, "comprasCx": 0}, {"id": 36, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MORANGO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 37, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MAÇA VERDE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 38, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 CRAMBERRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0, "comprasCx": 1}, {"id": 39, "categoria": "SOFT", "produto": "AGUA COM GAS", "unidadeMin": "CX (12un)", "minCris": 10, "minFlavio": 10, "fator": 12, "contagemUn": 156, "comprasCx": 0}, {"id": 40, "categoria": "SOFT", "produto": "AGUA SEM GAS", "unidadeMin": "CX (12un)", "minCris": 20, "minFlavio": 20, "fator": 12, "contagemUn": 180, "comprasCx": 0}, {"id": 41, "categoria": "SOFT", "produto": "COCA COLA", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 70, "comprasCx": 0}, {"id": 42, "categoria": "SOFT", "produto": "COCA ZERO", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 46, "comprasCx": 0}, {"id": 43, "categoria": "SOFT", "produto": "GUARANA", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 23, "comprasCx": 0}, {"id": 44, "categoria": "SOFT", "produto": "GUARANA ZERO", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 14, "comprasCx": 0}, {"id": 45, "categoria": "SOFT", "produto": "SUKITA UVA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 17, "comprasCx": 0}, {"id": 46, "categoria": "SOFT", "produto": "SUKITA LARANJA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 8, "comprasCx": 0}, {"id": 47, "categoria": "SOFT", "produto": "TONICA", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 43, "comprasCx": 0}, {"id": 48, "categoria": "SOFT", "produto": "TONICA ZERO", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 51, "comprasCx": 0}, {"id": 49, "categoria": "SOFT", "produto": "SODA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 6, "comprasCx": 0}, {"id": 50, "categoria": "SOFT", "produto": "SODA ZERO", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 0, "comprasCx": 0}, {"id": 51, "categoria": "SOFT", "produto": "H2OH", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 18, "comprasCx": 0}, {"id": 52, "categoria": "SOFT", "produto": "PEPSI", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 14, "comprasCx": 0}, {"id": 53, "categoria": "SOFT", "produto": "PEPSI BLACK", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 22, "comprasCx": 0}, {"id": 54, "categoria": "SOFT", "produto": "RED BULL TRADICIONAL", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 73, "comprasCx": 0}, {"id": 55, "categoria": "SOFT", "produto": "REDBULL FRUTAS VERMELHAS SUGARFREE", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 26, "comprasCx": 0}, {"id": 56, "categoria": "SOFT", "produto": "REDBULL MARACUJA E MELÃO", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 14, "comprasCx": 0}, {"id": 57, "categoria": "SOFT", "produto": "RED BULL MELANCIA", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 44, "comprasCx": 0}, {"id": 58, "categoria": "SOFT", "produto": "RED BULL TROPICAL", "unidadeMin": "CX (24un)", "minCris": 3, "minFlavio": 2, "fator": 24, "contagemUn": 86, "comprasCx": 0}, {"id": 59, "categoria": "SOFT", "produto": "RED BULL SUGAR FREE", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 24, "comprasCx": 0}, {"id": 60, "categoria": "SOFT", "produto": "CAPSULA CAFÉ CERRADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 90, "comprasCx": 0}, {"id": 61, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DARK", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 60, "comprasCx": 0}, {"id": 62, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DESCAFEINADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 20, "comprasCx": 0}, {"id": 63, "categoria": "CERVEJAS", "produto": "STELLA ARTOIS", "unidadeMin": "CX (24un)", "minCris": 5, "minFlavio": 5, "fator": 24, "contagemUn": 120, "comprasCx": 0}, {"id": 64, "categoria": "CERVEJAS", "produto": "STELLA PURO GOLD", "unidadeMin": "CX (24un)", "minCris": 40, "minFlavio": 40, "fator": 24, "contagemUn": 360, "comprasCx": 20}, {"id": 65, "categoria": "CERVEJAS", "produto": "CORONA", "unidadeMin": "CX (24un)", "minCris": 25, "minFlavio": 25, "fator": 24, "contagemUn": 288, "comprasCx": 15}, {"id": 66, "categoria": "CERVEJAS", "produto": "MICHELOB", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 2, "comprasCx": 2}, {"id": 67, "categoria": "CERVEJAS", "produto": "SPATEN", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 0, "comprasCx": 2}, {"id": 68, "categoria": "CERVEJAS", "produto": "CORONA ZERO", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 62, "comprasCx": 0}, {"id": 69, "categoria": "CERVEJAS", "produto": "CHOPP BRAHMA BARRIL", "unidadeMin": "UN (BARRIL)", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 3, "comprasCx": 1}, {"id": 70, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD ROSE", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 4, "comprasCx": 2}, {"id": 71, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD BRUT", "unidadeMin": "UN", "minCris": 12, "minFlavio": 12, "fator": 1, "contagemUn": 9, "comprasCx": 0}, {"id": 72, "categoria": "CERVEJA 600ML", "produto": "STELLA ARTOIS 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 38, "comprasCx": 0}, {"id": 73, "categoria": "CERVEJA 600ML", "produto": "ORIGINAL 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 29, "comprasCx": 0}, {"id": 74, "categoria": "CERVEJA 600ML", "produto": "CORONA 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 13, "comprasCx": 0}, {"id": 75, "categoria": "CERVEJA 600ML", "produto": "SPATEN 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 10, "comprasCx": 0}, {"id": 76, "categoria": "CERVEJA 600ML", "produto": "STELLA PURO GOLD 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 31, "comprasCx": 0}];
+const STORAGE_KEY = 'estoque_jb_v8_cafe10un_spaten2';
+
+let state = {
+  profile: 'cris',
+  items: JSON.parse(JSON.stringify(INITIAL_DATA))
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && Array.isArray(parsed.items) && parsed.items.length === INITIAL_DATA.length) {
+        state = parsed;
+      }
+    }
+  } catch (e) {}
+  document.getElementById('profileSelect').value = state.profile;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function calcItem(item) {
+  const minVal = state.profile === 'cris' ? item.minCris : item.minFlavio;
+  const fator = Math.max(1, Number(item.fator) || 1);
+  const contagem = Math.max(0, Number(item.contagemUn) || 0);
+  const compras = Math.max(0, Math.floor(Number(item.comprasCx) || 0));
+  const equivInt = Math.floor(contagem / fator);
+  const totalDisp = equivInt + compras;
+  const saldo = totalDisp - minVal;
+  const faltam = saldo < 0 ? Math.abs(saldo) : 0;
+  return { minVal, fator, contagem, compras, equivInt, totalDisp, saldo, faltam };
+}
+
+function initCategories() {
+  const sel = document.getElementById('catFilter');
+  const cats = [...new Set(state.items.map(i => i.categoria))];
+  cats.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c;
+    sel.appendChild(opt);
+  });
+}
+
+function changeProfile() {
+  state.profile = document.getElementById('profileSelect').value;
+  saveState();
+  render();
+}
+
+function updateField(id, field, val) {
+  const item = state.items.find(i => i.id === id);
+  if (!item) return;
+  let num = parseFloat(val);
+  if (isNaN(num) || num < 0) num = 0;
+  if (field === 'comprasCx' || field === 'minCris' || field === 'minFlavio' || field === 'fator') {
+    num = Math.floor(num);
+    if (field === 'fator' && num < 1) num = 1;
+  }
+  if (field === 'minEdit') {
+    if (state.profile === 'cris') item.minCris = num;
+    else item.minFlavio = num;
+  } else {
+    item[field] = num;
+  }
+  saveState();
+  render();
+}
+
+function stepCompras(id, delta) {
+  const item = state.items.find(i => i.id === id);
+  if (!item) return;
+  item.comprasCx = Math.max(0, Math.floor((Number(item.comprasCx) || 0) + delta));
+  saveState();
+  render();
+}
+
+function switchTab(tab) {
+  document.getElementById('viewTable').classList.toggle('hidden', tab !== 'table');
+  document.getElementById('viewReport').classList.toggle('hidden', tab !== 'report');
+  document.getElementById('tabBtnTable').classList.toggle('active', tab === 'table');
+  document.getElementById('tabBtnReport').classList.toggle('active', tab === 'report');
+}
+
+function downloadReportPDF() {
+  switchTab('report');
+  const now = new Date();
+  const dataStr = now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const perfilStr = state.profile === 'cris' ? 'Cris / Bar' : 'Flávio / Estoque';
+  const critCount = document.getElementById('kpiCritCount').textContent;
+  const missingTotal = document.getElementById('kpiMissingTotal').textContent;
+  document.getElementById('printMetaInfo').textContent =
+    `Unidade: Jardim Botânico • Emitido em ${dataStr} • Perfil Mínimo: ${perfilStr} • ${critCount} itens críticos (${missingTotal} cx/un a repor)`;
+  setTimeout(() => window.print(), 120);
+}
+
+function render() {
+  const search = document.getElementById('searchInput').value.toLowerCase().trim();
+  const cat = document.getElementById('catFilter').value;
+  const statusF = document.getElementById('statusFilter').value;
+
+  let critCount = 0, limitCount = 0, okCount = 0, missingTotal = 0;
+  const criticalList = [];
+
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+
+  state.items.forEach(item => {
+    const c = calcItem(item);
+    if (c.saldo < 0) {
+      critCount++;
+      missingTotal += c.faltam;
+      criticalList.push({ item, c });
+    } else if (c.saldo === 0) {
+      limitCount++;
+    } else {
+      okCount++;
+    }
+
+    if (search && !item.produto.toLowerCase().includes(search) && !item.categoria.toLowerCase().includes(search)) return;
+    if (cat !== 'ALL' && item.categoria !== cat) return;
+    if (statusF === 'CRIT' && c.saldo >= 0) return;
+    if (statusF === 'LIMIT' && c.saldo !== 0) return;
+    if (statusF === 'OK' && c.saldo <= 0) return;
+
+    let badge = '';
+    if (c.saldo < 0) {
+      badge = `<span class="badge badge-danger">COMPRAR +${c.faltam}</span>`;
+    } else if (c.saldo === 0) {
+      badge = `<span class="badge badge-warn">NO LIMITE (0)</span>`;
+    } else {
+      badge = `<span class="badge badge-ok">OK (+${c.saldo})</span>`;
+    }
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="color:var(--muted);font-size:0.8rem;">${item.categoria}</td>
+      <td style="font-weight:600;">${item.produto}</td>
+      <td class="center" style="font-size:0.8rem;color:var(--muted);">${item.unidadeMin}</td>
+      <td class="num"><input class="cell-input" type="number" step="0.5" min="0" value="${c.contagem}" onchange="updateField(${item.id}, 'contagemUn', this.value)" /></td>
+      <td class="num"><input class="cell-input" style="width:56px;" type="number" step="1" min="1" value="${c.fator}" onchange="updateField(${item.id}, 'fator', this.value)" /></td>
+      <td class="num" style="font-weight:700;color:var(--accent);">${c.equivInt}</td>
+      <td class="num">
+        <div class="step-group">
+          <button class="step-btn" onclick="stepCompras(${item.id}, -1)">-</button>
+          <input class="cell-input" style="width:56px;" type="number" step="1" min="0" value="${c.compras}" onchange="updateField(${item.id}, 'comprasCx', this.value)" />
+          <button class="step-btn" onclick="stepCompras(${item.id}, 1)">+</button>
+        </div>
+      </td>
+      <td class="num" style="font-weight:700;">${c.totalDisp}</td>
+      <td class="num"><input class="cell-input" style="width:58px;" type="number" step="1" min="0" value="${c.minVal}" onchange="updateField(${item.id}, 'minEdit', this.value)" /></td>
+      <td class="num" style="font-weight:800;color:${c.saldo < 0 ? 'var(--danger)' : (c.saldo === 0 ? 'var(--warn)' : 'var(--ok)')};">${c.saldo > 0 ? '+' + c.saldo : c.saldo}</td>
+      <td class="center">${badge}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('kpiCritCount').textContent = critCount;
+  document.getElementById('kpiMissingTotal').textContent = missingTotal;
+  document.getElementById('kpiLimitCount').textContent = limitCount;
+  document.getElementById('kpiOkCount').textContent = okCount;
+  document.getElementById('tabBtnReport').textContent = `Relatório Gerencial (${critCount} Itens Críticos)`;
+
+  criticalList.sort((a, b) => b.c.faltam - a.c.faltam || a.item.categoria.localeCompare(b.item.categoria));
+  const repBody = document.getElementById('reportTableBody');
+  repBody.innerHTML = '';
+
+  const lines = [
+    `*RELATÓRIO GERENCIAL — PENDÊNCIAS PÓS-PEDIDO 04/12*`,
+    `Base: Contagem 03/12 + Pedido 04/12 (Spaten 2cx | Puro Gold 20cx | Cafés CX 10un) | Perfil: ${state.profile === 'cris' ? 'Cris / Bar' : 'Flávio / Estoque'}`,
+    `Itens ainda críticos: ${criticalList.length} | Volume pendente: ${missingTotal} cx/un`,
+    `----------------------------------------`
+  ];
+
+  if (criticalList.length === 0) {
+    repBody.innerHTML = `<tr><td colspan="9" class="center" style="padding:24px;color:var(--ok);font-weight:700;">Nenhum item crítico! Todo o estoque está abastecido.</td></tr>`;
+    lines.push(`Nenhum item crítico. Estoque 100% abastecido!`);
+  } else {
+    criticalList.forEach(({ item, c }) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="color:var(--muted);font-size:0.8rem;">${item.categoria}</td>
+        <td style="font-weight:700;">${item.produto}</td>
+        <td class="num">${c.contagem} un</td>
+        <td class="num" style="font-weight:700;">${c.equivInt}</td>
+        <td class="num" style="color:var(--accent);font-weight:600;">+${c.compras}</td>
+        <td class="num" style="font-weight:700;">${c.totalDisp}</td>
+        <td class="num">${c.minVal}</td>
+        <td class="num deficit-cell" style="font-weight:800;color:var(--danger);">+${c.faltam}</td>
+        <td style="font-size:0.8rem;color:var(--muted);">${item.unidadeMin}</td>
+      `;
+      repBody.appendChild(tr);
+      lines.push(`• *${item.produto}* (${item.categoria}): Falta *${c.faltam} ${item.unidadeMin}* [Equiv: ${c.equivInt} + Pedido: ${c.compras} = ${c.totalDisp} | Mín: ${c.minVal}]`);
+    });
+  }
+
+  document.getElementById('whatsappText').textContent = lines.join('\n');
+}
+
+function copyWhatsAppReport() {
+  const text = document.getElementById('whatsappText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('Relatório copiado para o WhatsApp!');
+  });
+}
+
+function exportCSV() {
+  const headers = ['Categoria','Produto','Unidade_Min','Contagem_UN','Fator_Cx','Equiv_Inteiro','Compras_04_12','Total_Disp','Minimo','Saldo','Falta_Comprar'];
+  const rows = [headers.join(';')];
+  state.items.forEach(item => {
+    const c = calcItem(item);
+    rows.push([
+      item.categoria, item.produto, item.unidadeMin,
+      String(c.contagem).replace('.', ','), c.fator, c.equivInt,
+      c.compras, c.totalDisp, c.minVal, c.saldo, c.faltam
+    ].join(';'));
+  });
+  const blob = new Blob(["\uFEFF" + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'controle_estoque_jb_04_12.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'backup_estoque_jb_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Backup JSON baixado!');
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && Array.isArray(parsed.items)) {
+        state = parsed;
+        document.getElementById('profileSelect').value = state.profile || 'cris';
+        saveState();
+        render();
+        showToast('Backup restaurado com sucesso!');
+      }
+    } catch (err) {
+      alert('Arquivo de backup inválido.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function resetData() {
+  if (!confirm('Restaurar a contagem de 03/12 com o pedido ajustado de 04/12 (Spaten 2cx | Cafés CX 10un)?')) return;
+  state.items = JSON.parse(JSON.stringify(INITIAL_DATA));
+  saveState();
+  render();
+  showToast('Dados restaurados!');
+}
+
+loadState();
+initCategories();
+render();
+</script>
+</body>
+</html>
