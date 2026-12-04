@@ -3,95 +3,209 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Controle de Estoque & Compras — Jardim Botânico (v1.3)</title>
+<title>Ferreirinha — Controle de Estoque & Compras | Jardim Botânico (v1.5)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
   :root {
-    --bg: #0b1120;
-    --surface: #111827;
-    --surface-2: #1e293b;
-    --border: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --purple: #8b5cf6;
-    --danger: #ef4444;
-    --danger-bg: rgba(239, 68, 68, 0.14);
-    --warn: #f59e0b;
-    --warn-bg: rgba(245, 158, 11, 0.14);
-    --ok: #10b981;
-    --ok-bg: rgba(16, 185, 129, 0.14);
+    --bg: #070b08;
+    --bg-botanical: #0b110d;
+    --surface: rgba(15, 23, 18, 0.92);
+    --surface-solid: #0f1712;
+    --surface-2: #16221b;
+    --surface-3: #1d2d24;
+    --border: #283b30;
+    --border-gold: rgba(212, 197, 161, 0.32);
+    --text: #f6f4ee;
+    --cream: #ebe3d0;
+    --cream-strong: #f5efe0;
+    --muted: #9eb0a3;
+    --accent: #3d8b57;
+    --accent-bright: #4ea86c;
+    --accent-dark: #254d35;
+    --gold: #d4c5a1;
+    --danger: #e05252;
+    --danger-bg: rgba(224, 82, 82, 0.15);
+    --warn: #e0a438;
+    --warn-bg: rgba(224, 164, 56, 0.15);
+    --ok: #3ea866;
+    --ok-bg: rgba(62, 168, 102, 0.16);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 18% 8%, rgba(45, 92, 62, 0.24) 0%, transparent 52%),
+      radial-gradient(ellipse at 85% 15%, rgba(61, 139, 87, 0.15) 0%, transparent 48%),
+      radial-gradient(ellipse at 50% 95%, rgba(28, 56, 39, 0.28) 0%, transparent 60%),
+      repeating-linear-gradient(125deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 18px);
+    background-attachment: fixed;
     color: var(--text);
     line-height: 1.45;
     padding: 20px;
+    min-height: 100vh;
   }
-  .container { max-width: 1380px; margin: 0 auto; }
+  .container { max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
+
+  /* Cabeçalho Identidade Ferreirinha */
   header {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 16px; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 20px 24px; margin-bottom: 20px;
+    gap: 18px;
+    background: linear-gradient(145deg, rgba(18, 28, 22, 0.96) 0%, rgba(11, 18, 14, 0.98) 100%);
+    border: 1px solid var(--border-gold);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(245, 239, 224, 0.08);
+    border-radius: 16px; padding: 20px 24px; margin-bottom: 20px;
+    position: relative; overflow: hidden;
   }
-  .title-block h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
-  .title-block p { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+  header::before {
+    content: "";
+    position: absolute; top: -40px; right: -40px; width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(61, 139, 87, 0.16) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .brand-left {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .brand-emblem {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--cream-strong);
+    border: 2px solid var(--gold);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-title-wrap { display: flex; flex-direction: column; }
+  .brand-top-line {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  }
+  .brand-wordmark {
+    font-family: 'Cinzel Decorative', 'Playfair Display', Georgia, serif;
+    font-size: 1.48rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--cream-strong);
+    line-height: 1.1;
+  }
+  .unit-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(61, 139, 87, 0.22);
+    border: 1px solid rgba(78, 168, 108, 0.48);
+    color: var(--cream-strong);
+    padding: 3px 11px; border-radius: 999px;
+    font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .unit-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #4ade80;
+    box-shadow: 0 0 8px #4ade80;
+  }
   .version-pill {
-    display: inline-block; background: rgba(124, 58, 237, 0.22); color: #c4b5fd;
-    border: 1px solid rgba(139, 92, 246, 0.45); border-radius: 999px;
-    padding: 2px 9px; font-size: 0.74rem; font-weight: 700; margin-left: 8px; vertical-align: middle;
+    display: inline-block; background: rgba(212, 197, 161, 0.16); color: var(--gold);
+    border: 1px solid rgba(212, 197, 161, 0.38); border-radius: 999px;
+    padding: 2px 9px; font-size: 0.72rem; font-weight: 700;
   }
-  .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .title-sub {
+    font-size: 0.84rem; color: var(--muted); margin-top: 5px;
+  }
+
+  .header-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+
   select, input[type="text"], input[type="number"] {
     background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; outline: none;
+    border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; outline: none;
+    font-family: inherit;
   }
-  select:focus, input:focus { border-color: var(--accent); }
+  select:focus, input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212, 197, 161, 0.15); }
+
   .btn {
-    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-    padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
-    cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--cream);
+    padding: 8px 14px; border-radius: 8px; font-size: 0.86rem; font-weight: 600;
+    cursor: pointer; transition: 0.18s; display: inline-flex; align-items: center; gap: 6px;
+    font-family: inherit;
   }
-  .btn:hover { border-color: var(--accent); color: var(--accent); }
-  .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
-  .btn-primary:hover { background: #0369a1; color: #fff; }
-  .btn-sales { background: #7c3aed; border-color: #7c3aed; color: #fff; }
-  .btn-sales:hover { background: #6d28d9; color: #fff; }
-  .btn-success { background: #059669; border-color: #059669; color: #fff; }
-  .btn-success:hover { background: #047857; color: #fff; }
-  .btn-pdf { background: #dc2626; border-color: #dc2626; color: #fff; }
-  .btn-pdf:hover { background: #b91c1c; color: #fff; }
+  .btn:hover { border-color: var(--gold); color: var(--cream-strong); background: var(--surface-3); }
+
+  /* Botões na paleta oficial Ferreirinha */
+  .btn-primary {
+    background: #2f6b43; border-color: #469660; color: var(--cream-strong);
+  }
+  .btn-primary:hover { background: #387d4f; border-color: var(--gold); color: #fff; }
+
+  .btn-sales {
+    background: linear-gradient(135deg, #357a4c 0%, #265937 100%);
+    border-color: var(--gold);
+    color: var(--cream-strong);
+    box-shadow: 0 4px 14px rgba(53, 122, 76, 0.35);
+  }
+  .btn-sales:hover {
+    background: linear-gradient(135deg, #3f8f5a 0%, #2e6b42 100%);
+    color: #fff;
+  }
+
+  .btn-success {
+    background: #2e7045; border-color: #4ea86c; color: var(--cream-strong);
+  }
+  .btn-success:hover { background: #388553; color: #fff; }
+
+  .btn-pdf {
+    background: #7c2d2d; border-color: #b54545; color: var(--cream-strong);
+  }
+  .btn-pdf:hover { background: #963636; color: #fff; }
+
+  .btn-sm { padding: 5px 10px; font-size: 0.79rem; }
+
+  /* KPIs */
   .kpis {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 14px; margin-bottom: 20px;
   }
   .kpi {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: 16px 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 20px; backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   }
-  .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-  .kpi-value { font-size: 1.75rem; font-weight: 800; margin-top: 4px; }
-  .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+  .kpi-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+  .kpi-value { font-size: 1.8rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 0.79rem; color: var(--muted); margin-top: 4px; }
+  .kpi.danger { border-left: 3px solid var(--danger); }
   .kpi.danger .kpi-value { color: var(--danger); }
+  .kpi.warn { border-left: 3px solid var(--warn); }
   .kpi.warn .kpi-value { color: var(--warn); }
+  .kpi.ok { border-left: 3px solid var(--ok); }
   .kpi.ok .kpi-value { color: var(--ok); }
-  .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+
+  /* Abas */
+  .tabs {
+    display: flex; gap: 8px; margin-bottom: 16px;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap;
+  }
   .tab-btn {
     background: transparent; border: 1px solid transparent; color: var(--muted);
-    padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem;
+    padding: 8px 16px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    transition: 0.15s; font-family: inherit;
   }
-  .tab-btn.active { background: var(--surface-2); border-color: var(--border); color: var(--accent); }
+  .tab-btn:hover { color: var(--cream); }
+  .tab-btn.active {
+    background: var(--surface-2);
+    border-color: var(--border-gold);
+    color: var(--cream-strong);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+
   .filters {
     display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center;
   }
 
+  /* Tabelas */
   .table-wrap {
-    background: var(--surface);
+    background: var(--surface-solid);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     overflow: clip;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
   }
   table {
     width: 100%;
@@ -103,8 +217,8 @@
     position: sticky;
     top: 0;
     z-index: 40;
-    background: #0f172a;
-    color: #e2e8f0;
+    background: #132018;
+    color: var(--cream-strong);
     font-weight: 700;
     text-align: left;
     padding: 13px 12px;
@@ -112,16 +226,16 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
     white-space: nowrap;
   }
-  thead th:first-child { border-top-left-radius: 11px; }
-  thead th:last-child { border-top-right-radius: 11px; }
+  thead th:first-child { border-top-left-radius: 13px; }
+  thead th:last-child { border-top-right-radius: 13px; }
 
   td {
     padding: 10px 12px;
-    border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    border-bottom: 1px solid rgba(40, 59, 48, 0.65);
     vertical-align: middle;
-    background: var(--surface);
+    background: var(--surface-solid);
   }
-  tr:hover td { background: #1e293b; }
+  tr:hover td { background: #17241c; }
 
   @media (max-width: 1100px) {
     body { padding: 12px; }
@@ -134,21 +248,21 @@
       position: sticky;
       left: 0;
       z-index: 25;
-      background: #111827;
+      background: #0f1712;
       border-right: 2px solid var(--border);
       box-shadow: 4px 0 10px rgba(0, 0, 0, 0.55);
       min-width: 165px;
       max-width: 205px;
     }
     tr:hover td.col-produto {
-      background: #1e293b;
+      background: #17241c;
     }
     thead th.col-produto {
       position: sticky;
       left: 0;
       top: 0;
       z-index: 60;
-      background: #0f172a;
+      background: #132018;
       border-right: 2px solid var(--accent);
     }
   }
@@ -156,22 +270,26 @@
   .num { text-align: right; font-variant-numeric: tabular-nums; }
   .center { text-align: center; }
   .badge {
-    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap;
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap;
   }
-  .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); }
-  .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(245,158,11,0.35); }
-  .badge-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(16,185,129,0.35); }
+  .badge-danger { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(224, 82, 82, 0.4); }
+  .badge-warn { background: var(--warn-bg); color: #fcd34d; border: 1px solid rgba(224, 164, 56, 0.4); }
+  .badge-ok { background: var(--ok-bg); color: #86efac; border: 1px solid rgba(62, 168, 102, 0.42); }
+  .badge-recipe { background: rgba(212, 197, 161, 0.16); color: var(--gold); border: 1px solid rgba(212, 197, 161, 0.42); }
+
   .cell-input {
     width: 76px; text-align: right; padding: 5px 8px; font-weight: 600;
   }
   .step-group { display: inline-flex; align-items: center; gap: 4px; }
   .step-btn {
     width: 26px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
-    background: var(--surface-2); color: var(--text); font-weight: 700; cursor: pointer;
+    background: var(--surface-2); color: var(--cream); font-weight: 700; cursor: pointer;
   }
-  .step-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .step-btn:hover { border-color: var(--gold); color: var(--cream-strong); }
+
   .report-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    backdrop-filter: blur(8px);
   }
   .report-header {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
@@ -179,45 +297,70 @@
   }
   .report-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   pre.whatsapp-box {
-    background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
+    background: #0a100c; border: 1px solid var(--border); border-radius: 10px;
     padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.85rem; color: #e2e8f0; white-space: pre-wrap; margin-top: 16px;
+    font-size: 0.85rem; color: var(--cream); white-space: pre-wrap; margin-top: 16px;
   }
   .hidden { display: none !important; }
   .toast {
-    position: fixed; bottom: 20px; right: 20px; background: #059669; color: #fff;
-    padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 0.9rem;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.4); opacity: 0; transition: 0.25s; pointer-events: none; z-index: 9999;
+    position: fixed; bottom: 20px; right: 20px; background: #2f6b43; border: 1px solid var(--gold);
+    color: var(--cream-strong); padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 0.88rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.55); opacity: 0; transition: 0.25s; pointer-events: none; z-index: 9999;
   }
   .toast.show { opacity: 1; }
   .print-only-header { display: none; }
 
+  /* Cards de Fichas Técnicas */
+  .recipes-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px;
+  }
+  .recipe-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .recipe-card-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px;
+  }
+  .recipe-title-input {
+    font-weight: 700; font-size: 0.95rem; background: #0b120e; color: var(--cream-strong); width: 100%;
+  }
+  .ing-row {
+    display: grid; grid-template-columns: 1fr 94px 32px; gap: 8px; align-items: center;
+  }
+  .ing-row select { font-size: 0.82rem; padding: 6px 8px; width: 100%; }
+  .ing-row input { font-size: 0.82rem; padding: 6px 8px; text-align: right; width: 100%; }
+  .calc-helper {
+    background: #0b120e; border: 1px solid var(--border-gold); border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  }
+
   /* Modal de Importação de Vendas */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(4px);
+    position: fixed; inset: 0; background: rgba(4, 8, 5, 0.85); backdrop-filter: blur(5px);
     display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
   }
   .modal {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-    width: 100%; max-width: 1120px; max-height: 90vh; display: flex; flex-direction: column;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+    background: var(--surface-solid); border: 1px solid var(--border-gold); border-radius: 16px;
+    width: 100%; max-width: 1180px; max-height: 90vh; display: flex; flex-direction: column;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
   }
   .modal-header {
     padding: 18px 22px; border-bottom: 1px solid var(--border);
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
   }
-  .modal-header h2 { font-size: 1.15rem; font-weight: 700; }
+  .modal-header h2 { font-size: 1.15rem; font-weight: 700; color: var(--cream-strong); }
   .modal-body {
     padding: 18px 22px; overflow-y: auto; flex: 1;
   }
   .modal-footer {
     padding: 14px 22px; border-top: 1px solid var(--border);
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-    background: #0f172a; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px;
+    background: #0a100c; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px;
   }
   .info-banner {
-    background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3);
-    border-radius: 10px; padding: 12px 14px; font-size: 0.85rem; color: #e2e8f0; margin-bottom: 14px;
+    background: rgba(61, 139, 87, 0.14); border: 1px solid rgba(78, 168, 108, 0.35);
+    border-radius: 10px; padding: 12px 14px; font-size: 0.85rem; color: var(--cream); margin-bottom: 14px;
   }
   .col-selectors {
     display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px;
@@ -230,21 +373,31 @@
     position: sticky; top: 0; z-index: 10; box-shadow: none;
   }
   .map-select {
-    max-width: 260px; font-size: 0.82rem; padding: 6px 8px;
+    max-width: 280px; font-size: 0.82rem; padding: 6px 8px;
   }
   .factor-input {
-    width: 82px; text-align: right; font-size: 0.82rem; padding: 6px 8px;
+    width: 86px; text-align: right; font-size: 0.82rem; padding: 6px 8px;
+  }
+  .recipe-breakdown {
+    font-size: 0.78rem; color: var(--gold); line-height: 1.4;
+  }
+
+  /* Rodapé discreto Ferreirinha */
+  footer.brand-footer {
+    margin-top: 22px; text-align: center; font-size: 0.78rem; color: var(--muted);
+    padding: 10px; border-top: 1px solid rgba(40, 59, 48, 0.6);
   }
 
   @media print {
     @page { size: A4 portrait; margin: 14mm; }
     body {
       background: #ffffff !important;
+      background-image: none !important;
       color: #0f172a !important;
       padding: 0 !important;
       font-size: 11pt;
     }
-    header, .kpis, .tabs, #viewTable, .report-actions, .whatsapp-box, .toast, .modal-backdrop {
+    header, .kpis, .tabs, #viewTable, #viewRecipes, .report-actions, .whatsapp-box, .toast, .modal-backdrop, footer.brand-footer {
       display: none !important;
     }
     #viewReport {
@@ -260,13 +413,13 @@
     }
     .print-only-header {
       display: block !important;
-      border-bottom: 2px solid #0f172a;
+      border-bottom: 2px solid #1b3b27;
       padding-bottom: 10px;
       margin-bottom: 14px;
     }
     .print-only-header h1 {
-      font-size: 16pt;
-      color: #0f172a;
+      font-size: 15pt;
+      color: #13291b;
       margin-bottom: 4px;
     }
     .print-only-header p {
@@ -279,15 +432,16 @@
       border-radius: 4px !important;
       overflow: visible !important;
       max-height: none !important;
+      box-shadow: none !important;
     }
     table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
     thead th, thead th.col-produto {
       position: static !important;
       box-shadow: none !important;
       border-right: none !important;
-      background: #f1f5f9 !important;
-      color: #0f172a !important;
-      border-bottom: 1.5px solid #64748b !important;
+      background: #edf3ef !important;
+      color: #13291b !important;
+      border-bottom: 1.5px solid #2f6b43 !important;
       padding: 7px 8px !important;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -302,7 +456,7 @@
       padding: 6px 8px !important;
     }
     tr:nth-child(even) td, tr:nth-child(even) td.col-produto {
-      background: #f8fafc !important;
+      background: #f8faf9 !important;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -316,10 +470,27 @@
 <body>
 <div class="container">
   <header>
-    <div class="title-block">
-      <h1>Controle de Estoque & Compras — Jardim Botânico <span class="version-pill">v1.3</span></h1>
-      <p>Base: Contagem 03/12 + Pedido 04/12/2026 (Spaten 2cx • Puro Gold 20cx • Cafés CX 10un) • Barril Chopp = 50L (300ml / 500ml)</p>
+    <div class="brand-left">
+      <!-- Brasão Monograma Ferreirinha -->
+      <div class="brand-emblem" title="Grupo Ferreirinha">
+        <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="29" stroke="#233d2c" stroke-width="1.6" stroke-dasharray="2 2"/>
+          <circle cx="32" cy="32" r="24" stroke="#233d2c" stroke-width="1"/>
+          <circle cx="32" cy="17" r="2.6" fill="#233d2c"/>
+          <path d="M23 23H41V27H34V32H39.5V35.5H34V47H29.5V27H23V23Z" fill="#233d2c"/>
+          <path d="M26 47H37" stroke="#233d2c" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-title-wrap">
+        <div class="brand-top-line">
+          <span class="brand-wordmark">FERREIRINHA</span>
+          <span class="unit-pill"><span class="unit-dot"></span> Jardim Botânico</span>
+          <span class="version-pill">v1.5</span>
+        </div>
+        <p class="title-sub">Controle de Estoque & Compras • Contagem 03/12 + Pedido 04/12 • Chopp 50L & Fichas Técnicas de Drinks</p>
+      </div>
     </div>
+
     <div class="header-actions">
       <label style="font-size:0.82rem;color:var(--muted);">Perfil Mínimo:</label>
       <select id="profileSelect" onchange="changeProfile()">
@@ -369,18 +540,19 @@
   <div class="tabs">
     <button class="tab-btn active" id="tabBtnReport" onclick="switchTab('report')">Relatório Gerencial (22 Itens Críticos)</button>
     <button class="tab-btn" id="tabBtnTable" onclick="switchTab('table')">Planilha Operacional (76 Itens)</button>
+    <button class="tab-btn" id="tabBtnRecipes" onclick="switchTab('recipes')">Fichas Técnicas de Drinks (Compostos)</button>
   </div>
 
   <div id="viewReport">
     <div class="report-card">
       <div class="print-only-header">
-        <h1>Relatório Gerencial de Reposição — Pendências Pós-Pedido 04/12</h1>
+        <h1>FERREIRINHA — Relatório Gerencial de Reposição (Pós-Pedido 04/12)</h1>
         <p id="printMetaInfo">Unidade: Jardim Botânico • Gerado automaticamente pelo Controle de Estoque</p>
       </div>
 
       <div class="report-header">
         <div>
-          <h2 style="font-size:1.15rem;">Quadro Detalhado — Itens Críticos Pendentes (Pós-Pedido 04/12)</h2>
+          <h2 style="font-size:1.15rem;color:var(--cream-strong);">Quadro Detalhado — Itens Críticos Pendentes (Pós-Pedido 04/12)</h2>
           <p style="font-size:0.85rem;color:var(--muted);">Spaten 2 cx • Puro Gold 20 cx • Cápsulas de café ajustadas para CX (10un)</p>
         </div>
         <div class="report-actions">
@@ -447,6 +619,41 @@
       </table>
     </div>
   </div>
+
+  <div id="viewRecipes" class="hidden">
+    <div class="report-card">
+      <div class="report-header">
+        <div>
+          <h2 style="font-size:1.15rem;color:var(--cream-strong);">Fichas Técnicas de Drinks (Baixa Simultânea Multi-Ingredientes)</h2>
+          <p style="font-size:0.85rem;color:var(--muted);">Quando um drink composto é vendido no PDV, o sistema abate automaticamente cada ingrediente configurado abaixo (ex.: <strong>Aperol Spritz</strong> abate <code>0,1333 Aperol</code> + <code>0,2000 Espumante Alud Brut</code>, sem água com gás).</p>
+        </div>
+        <div class="report-actions">
+          <button class="btn btn-primary" onclick="addNewRecipe()">+ Novo Drink / Ficha Técnica</button>
+          <button class="btn" onclick="resetRecipes()">Restaurar Fichas Padrão</button>
+        </div>
+      </div>
+
+      <div class="calc-helper">
+        <span style="font-size:0.84rem;font-weight:700;color:var(--gold);">Calculadora de Dose:</span>
+        <label style="font-size:0.82rem;color:var(--muted);">Dose (ml):</label>
+        <input type="number" id="calcDoseMl" value="50" min="1" style="width:80px;" oninput="updateDoseCalc()" />
+        <label style="font-size:0.82rem;color:var(--muted);">Garrafa (ml):</label>
+        <select id="calcBottleMl" onchange="updateDoseCalc()">
+          <option value="750">750 ml (Padrão)</option>
+          <option value="1000">1.000 ml (1 Litro)</option>
+          <option value="700">700 ml</option>
+          <option value="500">500 ml</option>
+        </select>
+        <span style="font-size:0.85rem;">Fator de baixa: <strong id="calcFactorResult" style="color:var(--ok);font-size:0.95rem;">0.0667</strong> <span style="color:var(--muted);font-size:0.78rem;">(copie e cole no ingrediente)</span></span>
+      </div>
+
+      <div class="recipes-grid" id="recipesGrid"></div>
+    </div>
+  </div>
+
+  <footer class="brand-footer">
+    Grupo Ferreirinha • Gestão Operacional de Estoque & Compras — Filial Jardim Botânico
+  </footer>
 </div>
 
 <!-- Modal de Importação e Baixa Automática de Vendas -->
@@ -461,10 +668,10 @@
     </div>
     <div class="modal-body">
       <div class="info-banner">
-        <strong>Regras de conversão aplicadas automaticamente:</strong><br/>
-        • <strong>Chopp Brahma Barril (50L):</strong> Vendas identificadas com <strong>300ml</strong> abatem <code>0,006 barril</code> por copo (<code>300ml ÷ 50.000ml</code>); vendas com <strong>500ml</strong> abatem <code>0,010 barril</code> por copo (<code>500ml ÷ 50.000ml</code>).<br/>
-        • <strong>Garrafas / Latas / Long Necks / Cápsulas:</strong> Abatem diretamente em unidades (<code>1 un vendida = 1 un abatida</code>) da coluna Contagem (UN).<br/>
-        • Os vínculos que você ajustar abaixo ficam <strong>salvos automaticamente</strong> para as próximas importações.
+        <strong>Regras de baixa aplicadas automaticamente:</strong><br/>
+        • <strong>Fichas Técnicas de Drinks:</strong> Itens como <em>Gin Tônica</em> ou <em>Aperol Spritz</em> dão baixa simultânea em todos os insumos da receita (ex.: <code>0,1333 Aperol + 0,2000 Espumante</code>, sem água com gás).<br/>
+        • <strong>Chopp Brahma Barril (50L):</strong> <strong>300ml</strong> abate <code>0,006 barril</code> por copo; <strong>500ml</strong> abate <code>0,010 barril</code> por copo.<br/>
+        • <strong>Produtos diretos (Garrafas / Latas / Long Necks):</strong> Abatem <code>1 un</code> por unidade vendida (ou o fator que você ajustar). Os vínculos ficam salvos automaticamente.
       </div>
 
       <div class="col-selectors">
@@ -480,7 +687,7 @@
           <label style="font-size:0.82rem;color:var(--muted);">Coluna Quantidade:</label>
           <select id="qtyColSelect" onchange="recomputeSalesMatches()"></select>
         </div>
-        <div style="margin-left:auto;font-size:0.82rem;color:var(--accent);font-weight:600;" id="salesMatchSummary"></div>
+        <div style="margin-left:auto;font-size:0.82rem;color:var(--gold);font-weight:700;" id="salesMatchSummary"></div>
       </div>
 
       <div class="modal-table-wrap">
@@ -489,9 +696,9 @@
             <tr>
               <th>Produto no PDV (Arquivo)</th>
               <th class="num">Qtd. Vendida</th>
-              <th>Item Vinculado no Estoque</th>
-              <th class="num">Fator Baixa (UN/Barril)</th>
-              <th class="num">Total a Abater</th>
+              <th>Item Único ou Ficha Técnica Vinculada</th>
+              <th class="num">Fator (Item Único)</th>
+              <th>Total a Abater no Estoque</th>
             </tr>
           </thead>
           <tbody id="salesPreviewBody"></tbody>
@@ -500,7 +707,7 @@
     </div>
     <div class="modal-footer">
       <div style="font-size:0.82rem;color:var(--muted);">
-        Dica: Exporte um <strong>Backup JSON</strong> antes se quiser guardar o saldo anterior à baixa.
+        Dica: Você pode criar ou editar receitas na aba <strong>Fichas Técnicas de Drinks</strong> antes de importar.
       </div>
       <div style="display:flex;gap:10px;">
         <button class="btn" onclick="closeSalesModal()">Cancelar</button>
@@ -514,8 +721,10 @@
 
 <script>
 const INITIAL_DATA = [{"id": 1, "categoria": "GINS", "produto": "GIN BEEFEATER", "unidadeMin": "UN", "minCris": 7, "minFlavio": 6, "fator": 1, "contagemUn": 4.5, "comprasCx": 2}, {"id": 2, "categoria": "GINS", "produto": "GIN MARINA", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 6, "comprasCx": 2}, {"id": 3, "categoria": "GINS", "produto": "GIN HENDRICKS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 4, "categoria": "GINS", "produto": "GIN BEEFEATER PINK", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 5, "categoria": "VODKAS", "produto": "VODKA ABSOLUT ELYX", "unidadeMin": "UN", "minCris": 1, "minFlavio": 2, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 6, "categoria": "VODKAS", "produto": "VODKA ABSOLUT NATURAL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 8, "fator": 1, "contagemUn": 8, "comprasCx": 0}, {"id": 7, "categoria": "VODKAS", "produto": "VODKA SMIRNOFF", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 12.5, "comprasCx": 0}, {"id": 8, "categoria": "CACHAÇAS", "produto": "CACHAÇA JOIA DA SERRA", "unidadeMin": "UN", "minCris": 4, "minFlavio": 4, "fator": 1, "contagemUn": 3, "comprasCx": 2}, {"id": 9, "categoria": "CACHAÇAS", "produto": "CACHAÇA SALINAS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 10, "categoria": "BITTERS", "produto": "CAMPARI", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 11, "categoria": "BITTERS", "produto": "APEROL", "unidadeMin": "UN", "minCris": 8, "minFlavio": 7, "fator": 1, "contagemUn": 3, "comprasCx": 4}, {"id": 12, "categoria": "BITTERS", "produto": "ANGOSTURA AROMATIC", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 4, "comprasCx": 0}, {"id": 13, "categoria": "BITTERS", "produto": "ANGOSTURA ORANGE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 14, "categoria": "SAQUE", "produto": "SAKE AZUMA KIRIN SOFT", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 15, "categoria": "RUM", "produto": "RUM MALIBU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 16, "categoria": "RUM", "produto": "RUM BACARDI CARTA BLANCA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 17, "categoria": "BRANDY", "produto": "DOMECQ", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 18, "categoria": "LICORES", "produto": "LICOR 43 DIEGO ZAMORA", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 19, "categoria": "LICORES", "produto": "LICOR DON LUIZ", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1}, {"id": 20, "categoria": "LICORES", "produto": "LICOR COINTREAU", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 21, "categoria": "LICORES", "produto": "LICOR BALLENA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3, "comprasCx": 0}, {"id": 22, "categoria": "LICORES", "produto": "LICOR CURAÇAU TRIPLE SEC FINO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 23, "categoria": "LICORES", "produto": "LICOR FIREBALL", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 24, "categoria": "LICORES", "produto": "LICOR DRAMBUIE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1.5, "comprasCx": 0}, {"id": 25, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO SILVER", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 26, "categoria": "TEQUILAS", "produto": "TEQUILA JOSE CUERVO GOLD", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 27, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 8 ANOS", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0.5, "comprasCx": 0}, {"id": 28, "categoria": "WHISKYS", "produto": "WHISKY BALLANTINES 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 29, "categoria": "WHISKYS", "produto": "WHISKY JAMESON 750ML", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 1, "comprasCx": 1}, {"id": 30, "categoria": "WHISKYS", "produto": "WHISKY JIM BEAM WHITE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 31, "categoria": "WHISKYS", "produto": "WHISKY CHIVAS 12 ANOS", "unidadeMin": "UN", "minCris": 2, "minFlavio": 2, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 32, "categoria": "VERMOUTH", "produto": "VERMOUTH CINZANO ROSSO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 33, "categoria": "VERMOUTH", "produto": "VERMOUTH MARTINI EXTRA DRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 34, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 TANGERINA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 1, "comprasCx": 0}, {"id": 35, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MARACUJA", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 3.5, "comprasCx": 0}, {"id": 36, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MORANGO", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2, "comprasCx": 0}, {"id": 37, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 MAÇA VERDE", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 2.5, "comprasCx": 0}, {"id": 38, "categoria": "XAROPE 1883", "produto": "XAROPE 1883 CRAMBERRY", "unidadeMin": "UN", "minCris": 1, "minFlavio": 1, "fator": 1, "contagemUn": 0, "comprasCx": 1}, {"id": 39, "categoria": "SOFT", "produto": "AGUA COM GAS", "unidadeMin": "CX (12un)", "minCris": 10, "minFlavio": 10, "fator": 12, "contagemUn": 156, "comprasCx": 0}, {"id": 40, "categoria": "SOFT", "produto": "AGUA SEM GAS", "unidadeMin": "CX (12un)", "minCris": 20, "minFlavio": 20, "fator": 12, "contagemUn": 180, "comprasCx": 0}, {"id": 41, "categoria": "SOFT", "produto": "COCA COLA", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 70, "comprasCx": 0}, {"id": 42, "categoria": "SOFT", "produto": "COCA ZERO", "unidadeMin": "CX (12un)", "minCris": 5, "minFlavio": 5, "fator": 12, "contagemUn": 46, "comprasCx": 0}, {"id": 43, "categoria": "SOFT", "produto": "GUARANA", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 23, "comprasCx": 0}, {"id": 44, "categoria": "SOFT", "produto": "GUARANA ZERO", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 14, "comprasCx": 0}, {"id": 45, "categoria": "SOFT", "produto": "SUKITA UVA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 17, "comprasCx": 0}, {"id": 46, "categoria": "SOFT", "produto": "SUKITA LARANJA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 8, "comprasCx": 0}, {"id": 47, "categoria": "SOFT", "produto": "TONICA", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 43, "comprasCx": 0}, {"id": 48, "categoria": "SOFT", "produto": "TONICA ZERO", "unidadeMin": "CX (12un)", "minCris": 3, "minFlavio": 3, "fator": 12, "contagemUn": 51, "comprasCx": 0}, {"id": 49, "categoria": "SOFT", "produto": "SODA", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 6, "comprasCx": 0}, {"id": 50, "categoria": "SOFT", "produto": "SODA ZERO", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 0, "comprasCx": 0}, {"id": 51, "categoria": "SOFT", "produto": "H2OH", "unidadeMin": "CX (12un)", "minCris": 2, "minFlavio": 2, "fator": 12, "contagemUn": 18, "comprasCx": 0}, {"id": 52, "categoria": "SOFT", "produto": "PEPSI", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 14, "comprasCx": 0}, {"id": 53, "categoria": "SOFT", "produto": "PEPSI BLACK", "unidadeMin": "CX (12un)", "minCris": 1, "minFlavio": 1, "fator": 12, "contagemUn": 22, "comprasCx": 0}, {"id": 54, "categoria": "SOFT", "produto": "RED BULL TRADICIONAL", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 73, "comprasCx": 0}, {"id": 55, "categoria": "SOFT", "produto": "REDBULL FRUTAS VERMELHAS SUGARFREE", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 26, "comprasCx": 0}, {"id": 56, "categoria": "SOFT", "produto": "REDBULL MARACUJA E MELÃO", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 14, "comprasCx": 0}, {"id": 57, "categoria": "SOFT", "produto": "RED BULL MELANCIA", "unidadeMin": "CX (24un)", "minCris": 1, "minFlavio": 1, "fator": 24, "contagemUn": 44, "comprasCx": 0}, {"id": 58, "categoria": "SOFT", "produto": "RED BULL TROPICAL", "unidadeMin": "CX (24un)", "minCris": 3, "minFlavio": 2, "fator": 24, "contagemUn": 86, "comprasCx": 0}, {"id": 59, "categoria": "SOFT", "produto": "RED BULL SUGAR FREE", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 24, "comprasCx": 0}, {"id": 60, "categoria": "SOFT", "produto": "CAPSULA CAFÉ CERRADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 90, "comprasCx": 0}, {"id": 61, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DARK", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 60, "comprasCx": 0}, {"id": 62, "categoria": "SOFT", "produto": "CAPSULA CAFÉ DESCAFEINADO", "unidadeMin": "CX (10un)", "minCris": 1, "minFlavio": 1, "fator": 10, "contagemUn": 20, "comprasCx": 0}, {"id": 63, "categoria": "CERVEJAS", "produto": "STELLA ARTOIS", "unidadeMin": "CX (24un)", "minCris": 5, "minFlavio": 5, "fator": 24, "contagemUn": 120, "comprasCx": 0}, {"id": 64, "categoria": "CERVEJAS", "produto": "STELLA PURO GOLD", "unidadeMin": "CX (24un)", "minCris": 40, "minFlavio": 40, "fator": 24, "contagemUn": 360, "comprasCx": 20}, {"id": 65, "categoria": "CERVEJAS", "produto": "CORONA", "unidadeMin": "CX (24un)", "minCris": 25, "minFlavio": 25, "fator": 24, "contagemUn": 288, "comprasCx": 15}, {"id": 66, "categoria": "CERVEJAS", "produto": "MICHELOB", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 2, "comprasCx": 2}, {"id": 67, "categoria": "CERVEJAS", "produto": "SPATEN", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 0, "comprasCx": 2}, {"id": 68, "categoria": "CERVEJAS", "produto": "CORONA ZERO", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 62, "comprasCx": 0}, {"id": 69, "categoria": "CERVEJAS", "produto": "CHOPP BRAHMA BARRIL", "unidadeMin": "UN (BARRIL)", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 3, "comprasCx": 1}, {"id": 70, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD ROSE", "unidadeMin": "UN", "minCris": 6, "minFlavio": 6, "fator": 1, "contagemUn": 4, "comprasCx": 2}, {"id": 71, "categoria": "ESPUMANTES", "produto": "ESPUMANTE ALUD BRUT", "unidadeMin": "UN", "minCris": 12, "minFlavio": 12, "fator": 1, "contagemUn": 9, "comprasCx": 0}, {"id": 72, "categoria": "CERVEJA 600ML", "produto": "STELLA ARTOIS 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 38, "comprasCx": 0}, {"id": 73, "categoria": "CERVEJA 600ML", "produto": "ORIGINAL 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 29, "comprasCx": 0}, {"id": 74, "categoria": "CERVEJA 600ML", "produto": "CORONA 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 13, "comprasCx": 0}, {"id": 75, "categoria": "CERVEJA 600ML", "produto": "SPATEN 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 10, "comprasCx": 0}, {"id": 76, "categoria": "CERVEJA 600ML", "produto": "STELLA PURO GOLD 600ml", "unidadeMin": "CX (24un)", "minCris": 2, "minFlavio": 2, "fator": 24, "contagemUn": 31, "comprasCx": 0}];
-const STORAGE_KEY = 'estoque_jb_v13_sales_chopp50l';
-const ALIAS_STORAGE_KEY = 'estoque_jb_sales_aliases_v1';
+const DEFAULT_RECIPES = [{"id": "rec_gin_tonica", "name": "GIN TÔNICA", "keywords": ["GIN TONICA", "GT TRADICIONAL"], "ingredients": [{"itemId": 1, "factor": 0.0667}, {"itemId": 47, "factor": 1}]}, {"id": "rec_gin_tonica_zero", "name": "GIN TÔNICA ZERO", "keywords": ["GIN TONICA ZERO", "GT ZERO"], "ingredients": [{"itemId": 1, "factor": 0.0667}, {"itemId": 48, "factor": 1}]}, {"id": "rec_gin_pink_tonica", "name": "GIN BEEFEATER PINK TÔNICA", "keywords": ["GIN PINK", "BEEFEATER PINK TONICA"], "ingredients": [{"itemId": 4, "factor": 0.0667}, {"itemId": 47, "factor": 1}]}, {"id": "rec_aperol_spritz", "name": "APEROL SPRITZ", "keywords": ["APEROL SPRITZ", "SPRITZ APEROL"], "ingredients": [{"itemId": 11, "factor": 0.1333}, {"itemId": 71, "factor": 0.2}]}, {"id": "rec_caipivodka_smirnoff", "name": "CAIPIVODKA SMIRNOFF", "keywords": ["CAIPIVODKA SMIRNOFF", "CAIPIRINHA SMIRNOFF"], "ingredients": [{"itemId": 7, "factor": 0.0667}]}, {"id": "rec_caipivodka_absolut", "name": "CAIPIVODKA ABSOLUT", "keywords": ["CAIPIVODKA ABSOLUT", "CAIPIRINHA ABSOLUT"], "ingredients": [{"itemId": 6, "factor": 0.0667}]}, {"id": "rec_caipirinha_cachaca", "name": "CAIPIRINHA CACHAÇA", "keywords": ["CAIPIRINHA", "CAIPIRINHA JOIA"], "ingredients": [{"itemId": 8, "factor": 0.0667}]}, {"id": "rec_fitzgerald", "name": "FITZGERALD", "keywords": ["FITZGERALD"], "ingredients": [{"itemId": 1, "factor": 0.0667}, {"itemId": 12, "factor": 0.01}]}, {"id": "rec_negroni", "name": "NEGRONI", "keywords": ["NEGRONI"], "ingredients": [{"itemId": 1, "factor": 0.04}, {"itemId": 10, "factor": 0.04}, {"itemId": 32, "factor": 0.04}]}];
+const STORAGE_KEY = 'estoque_jb_v15_ferreirinha';
+const ALIAS_STORAGE_KEY = 'estoque_jb_sales_aliases_v2';
+const RECIPES_STORAGE_KEY = 'estoque_jb_recipes_v1';
 
 let state = {
   profile: 'cris',
@@ -523,6 +732,8 @@ let state = {
 };
 
 let savedAliases = {};
+let recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+
 let currentWorkbook = null;
 let currentSheetRows = [];
 let currentHeaders = [];
@@ -530,7 +741,9 @@ let previewLines = [];
 
 function loadState() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('estoque_jb_v12_sales_chopp50l');
+    const saved = localStorage.getItem(STORAGE_KEY)
+      || localStorage.getItem('estoque_jb_v14_recipes_chopp50l')
+      || localStorage.getItem('estoque_jb_v13_sales_chopp50l');
     if (saved) {
       const parsed = JSON.parse(saved);
       if (parsed && Array.isArray(parsed.items) && parsed.items.length === INITIAL_DATA.length) {
@@ -539,20 +752,28 @@ function loadState() {
     }
     const aliases = localStorage.getItem(ALIAS_STORAGE_KEY);
     if (aliases) savedAliases = JSON.parse(aliases) || {};
+
+    const savedRec = localStorage.getItem(RECIPES_STORAGE_KEY);
+    if (savedRec) {
+      const parsedRec = JSON.parse(savedRec);
+      if (Array.isArray(parsedRec) && parsedRec.length > 0) {
+        recipes = parsedRec;
+      }
+    }
   } catch (e) {}
   document.getElementById('profileSelect').value = state.profile;
 }
 
 function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
 function saveAliases() {
-  try {
-    localStorage.setItem(ALIAS_STORAGE_KEY, JSON.stringify(savedAliases));
-  } catch (e) {}
+  try { localStorage.setItem(ALIAS_STORAGE_KEY, JSON.stringify(savedAliases)); } catch (e) {}
+}
+
+function saveRecipes() {
+  try { localStorage.setItem(RECIPES_STORAGE_KEY, JSON.stringify(recipes)); } catch (e) {}
 }
 
 function showToast(msg) {
@@ -621,8 +842,11 @@ function stepCompras(id, delta) {
 function switchTab(tab) {
   document.getElementById('viewTable').classList.toggle('hidden', tab !== 'table');
   document.getElementById('viewReport').classList.toggle('hidden', tab !== 'report');
+  document.getElementById('viewRecipes').classList.toggle('hidden', tab !== 'recipes');
   document.getElementById('tabBtnTable').classList.toggle('active', tab === 'table');
   document.getElementById('tabBtnReport').classList.toggle('active', tab === 'report');
+  document.getElementById('tabBtnRecipes').classList.toggle('active', tab === 'recipes');
+  if (tab === 'recipes') renderRecipes();
 }
 
 function downloadReportPDF() {
@@ -639,7 +863,7 @@ function downloadReportPDF() {
 
 function formatNumDisplay(val) {
   if (Number.isInteger(val)) return String(val);
-  return Number(val.toFixed(3)).toString().replace('.', ',');
+  return Number(val.toFixed(4)).toString().replace('.', ',');
 }
 
 function render() {
@@ -683,11 +907,11 @@ function render() {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td style="color:var(--muted);font-size:0.8rem;">${item.categoria}</td>
-      <td class="col-produto" style="font-weight:600;">${item.produto}</td>
+      <td class="col-produto" style="font-weight:600;color:var(--cream-strong);">${item.produto}</td>
       <td class="center" style="font-size:0.8rem;color:var(--muted);">${item.unidadeMin}</td>
-      <td class="num"><input class="cell-input" type="number" step="0.01" min="0" value="${Number(c.contagem.toFixed(3))}" onchange="updateField(${item.id}, 'contagemUn', this.value)" /></td>
+      <td class="num"><input class="cell-input" type="number" step="0.01" min="0" value="${Number(c.contagem.toFixed(4))}" onchange="updateField(${item.id}, 'contagemUn', this.value)" /></td>
       <td class="num"><input class="cell-input" style="width:56px;" type="number" step="1" min="1" value="${c.fator}" onchange="updateField(${item.id}, 'fator', this.value)" /></td>
-      <td class="num" style="font-weight:700;color:var(--accent);">${c.equivInt}</td>
+      <td class="num" style="font-weight:700;color:var(--gold);">${c.equivInt}</td>
       <td class="num">
         <div class="step-group">
           <button class="step-btn" onclick="stepCompras(${item.id}, -1)">-</button>
@@ -708,13 +932,14 @@ function render() {
   document.getElementById('kpiLimitCount').textContent = limitCount;
   document.getElementById('kpiOkCount').textContent = okCount;
   document.getElementById('tabBtnReport').textContent = `Relatório Gerencial (${critCount} Itens Críticos)`;
+  document.getElementById('tabBtnRecipes').textContent = `Fichas Técnicas de Drinks (${recipes.length})`;
 
   criticalList.sort((a, b) => b.c.faltam - a.c.faltam || a.item.categoria.localeCompare(b.item.categoria));
   const repBody = document.getElementById('reportTableBody');
   repBody.innerHTML = '';
 
   const lines = [
-    `*RELATÓRIO GERENCIAL — PENDÊNCIAS PÓS-PEDIDO 04/12*`,
+    `*FERREIRINHA JARDIM BOTÂNICO — PENDÊNCIAS PÓS-PEDIDO 04/12*`,
     `Base: Contagem 03/12 + Pedido 04/12 (Spaten 2cx | Puro Gold 20cx | Cafés CX 10un) | Perfil: ${state.profile === 'cris' ? 'Cris / Bar' : 'Flávio / Estoque'}`,
     `Itens ainda críticos: ${criticalList.length} | Volume pendente: ${missingTotal} cx/un`,
     `----------------------------------------`
@@ -728,10 +953,10 @@ function render() {
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td style="color:var(--muted);font-size:0.8rem;">${item.categoria}</td>
-        <td class="col-produto" style="font-weight:700;">${item.produto}</td>
+        <td class="col-produto" style="font-weight:700;color:var(--cream-strong);">${item.produto}</td>
         <td class="num">${formatNumDisplay(c.contagem)} un</td>
         <td class="num" style="font-weight:700;">${c.equivInt}</td>
-        <td class="num" style="color:var(--accent);font-weight:600;">+${c.compras}</td>
+        <td class="num" style="color:var(--gold);font-weight:600;">+${c.compras}</td>
         <td class="num" style="font-weight:700;">${c.totalDisp}</td>
         <td class="num">${c.minVal}</td>
         <td class="num deficit-cell" style="font-weight:800;color:var(--danger);">+${c.faltam}</td>
@@ -743,6 +968,124 @@ function render() {
   }
 
   document.getElementById('whatsappText').textContent = lines.join('\n');
+}
+
+/* ==================== FICHAS TÉCNICAS DE DRINKS (COMPOSTOS) ==================== */
+
+function updateDoseCalc() {
+  const dose = parseFloat(document.getElementById('calcDoseMl').value) || 0;
+  const bottle = parseFloat(document.getElementById('calcBottleMl').value) || 750;
+  const factor = +(dose / bottle).toFixed(4);
+  document.getElementById('calcFactorResult').textContent = factor;
+}
+
+function renderRecipes() {
+  const grid = document.getElementById('recipesGrid');
+  grid.innerHTML = '';
+
+  recipes.forEach((rec, rIdx) => {
+    const card = document.createElement('div');
+    card.className = 'recipe-card';
+
+    let ingHtml = '';
+    rec.ingredients.forEach((ing, iIdx) => {
+      let opts = '';
+      state.items.forEach(it => {
+        const sel = it.id === ing.itemId ? 'selected' : '';
+        opts += `<option value="${it.id}" ${sel}>${it.produto} (${it.categoria})</option>`;
+      });
+      ingHtml += `
+        <div class="ing-row">
+          <select onchange="updateRecipeIngItem(${rIdx}, ${iIdx}, this.value)">${opts}</select>
+          <input type="number" step="0.0001" min="0" value="${ing.factor}" title="Fração ou unidades abatidas por 1 drink vendido" onchange="updateRecipeIngFactor(${rIdx}, ${iIdx}, this.value)" />
+          <button class="step-btn" style="color:var(--danger);" title="Remover ingrediente" onclick="removeRecipeIng(${rIdx}, ${iIdx})">×</button>
+        </div>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="recipe-card-header">
+        <input type="text" class="recipe-title-input" value="${rec.name}" onchange="updateRecipeName(${rIdx}, this.value)" />
+        <button class="btn btn-sm" style="color:var(--danger);" onclick="deleteRecipe(${rIdx})">Excluir</button>
+      </div>
+      <div style="font-size:0.78rem;color:var(--muted);display:flex;justify-content:space-between;">
+        <span>Insumo do Estoque</span>
+        <span style="margin-right:36px;">Fator / Drink</span>
+      </div>
+      ${ingHtml}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+        <button class="btn btn-sm" onclick="addRecipeIng(${rIdx})">+ Ingrediente</button>
+        <span style="font-size:0.75rem;color:var(--muted);">${rec.ingredients.length} insumo(s)</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function updateRecipeName(rIdx, val) {
+  const clean = String(val || '').trim().toUpperCase();
+  if (!clean) return;
+  recipes[rIdx].name = clean;
+  recipes[rIdx].keywords = [normalizeStr(clean)];
+  saveRecipes();
+  render();
+}
+
+function updateRecipeIngItem(rIdx, iIdx, itemIdStr) {
+  recipes[rIdx].ingredients[iIdx].itemId = parseInt(itemIdStr, 10);
+  saveRecipes();
+}
+
+function updateRecipeIngFactor(rIdx, iIdx, val) {
+  let f = parseFloat(val);
+  if (isNaN(f) || f < 0) f = 0;
+  recipes[rIdx].ingredients[iIdx].factor = f;
+  saveRecipes();
+}
+
+function addRecipeIng(rIdx) {
+  recipes[rIdx].ingredients.push({ itemId: 1, factor: 0.0667 });
+  saveRecipes();
+  renderRecipes();
+}
+
+function removeRecipeIng(rIdx, iIdx) {
+  recipes[rIdx].ingredients.splice(iIdx, 1);
+  saveRecipes();
+  renderRecipes();
+}
+
+function addNewRecipe() {
+  const newRec = {
+    id: 'rec_' + Date.now(),
+    name: 'NOVO DRINK',
+    keywords: ['NOVO DRINK'],
+    ingredients: [
+      { itemId: 1, factor: 0.0667 }
+    ]
+  };
+  recipes.unshift(newRec);
+  saveRecipes();
+  renderRecipes();
+  render();
+  showToast('Nova ficha técnica criada! Ajuste o nome e os ingredientes.');
+}
+
+function deleteRecipe(rIdx) {
+  if (!confirm(`Excluir a ficha técnica "${recipes[rIdx].name}"?`)) return;
+  recipes.splice(rIdx, 1);
+  saveRecipes();
+  renderRecipes();
+  render();
+}
+
+function resetRecipes() {
+  if (!confirm('Restaurar as fichas técnicas padrão (Gin Tônica, Aperol Spritz sem água com gás, Negroni, Caipirinhas, etc.)?')) return;
+  recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+  saveRecipes();
+  renderRecipes();
+  render();
+  showToast('Fichas técnicas padrão restauradas!');
 }
 
 /* ==================== IMPORTAÇÃO E BAIXA AUTOMÁTICA DE VENDAS ==================== */
@@ -883,39 +1226,53 @@ function parseSelectedSheet() {
   recomputeSalesMatches();
 }
 
-function autoMatchProduct(rawName) {
+function autoMatchTarget(rawName) {
   const norm = normalizeStr(rawName);
-  if (!norm) return { itemId: null, factor: 1 };
+  if (!norm) return { targetType: null, targetId: null, factor: 1 };
 
   if (savedAliases[norm]) {
     return {
-      itemId: savedAliases[norm].itemId,
-      factor: savedAliases[norm].factor
+      targetType: savedAliases[norm].targetType,
+      targetId: savedAliases[norm].targetId,
+      factor: savedAliases[norm].factor || 1
     };
   }
 
-  // Chopp Brahma Barril (50L): 300ml = 0.006 | 500ml = 0.01
+  const isZero = norm.includes('ZERO') || norm.includes('SUGAR') || norm.includes('SEM ACUCAR');
+  for (const rec of recipes) {
+    const recNorm = normalizeStr(rec.name);
+    const recIsZero = recNorm.includes('ZERO');
+    if (isZero !== recIsZero) continue;
+
+    if (norm === recNorm || norm.includes(recNorm)) {
+      return { targetType: 'recipe', targetId: rec.id, factor: 1 };
+    }
+    if (Array.isArray(rec.keywords)) {
+      for (const kw of rec.keywords) {
+        const kwNorm = normalizeStr(kw);
+        if (kwNorm && (norm === kwNorm || norm.includes(kwNorm))) {
+          return { targetType: 'recipe', targetId: rec.id, factor: 1 };
+        }
+      }
+    }
+  }
+
   if (norm.includes('CHOPP')) {
     const choppItem = state.items.find(i => normalizeStr(i.produto).includes('CHOPP BRAHMA BARRIL'));
     if (choppItem) {
       let factor = 0.006;
-      if (norm.includes('500')) {
-        factor = 0.01;
-      } else if (norm.includes('300')) {
-        factor = 0.006;
-      }
-      return { itemId: choppItem.id, factor };
+      if (norm.includes('500')) factor = 0.01;
+      else if (norm.includes('300')) factor = 0.006;
+      return { targetType: 'item', targetId: choppItem.id, factor };
     }
   }
 
   for (const item of state.items) {
     const pNorm = normalizeStr(item.produto);
-    if (norm === pNorm) return { itemId: item.id, factor: 1 };
+    if (norm === pNorm) return { targetType: 'item', targetId: item.id, factor: 1 };
   }
 
-  const isZero = norm.includes('ZERO') || norm.includes('SUGAR') || norm.includes('SEM ACUCAR');
   const is600 = norm.includes('600');
-
   let bestItem = null;
   let bestScore = 0;
 
@@ -945,10 +1302,10 @@ function autoMatchProduct(rawName) {
   }
 
   if (bestItem) {
-    return { itemId: bestItem.id, factor: 1 };
+    return { targetType: 'item', targetId: bestItem.id, factor: 1 };
   }
 
-  return { itemId: null, factor: 1 };
+  return { targetType: null, targetId: null, factor: 1 };
 }
 
 function recomputeSalesMatches() {
@@ -971,17 +1328,18 @@ function recomputeSalesMatches() {
 
   previewLines = [];
   grouped.forEach(entry => {
-    const match = autoMatchProduct(entry.rawName);
+    const match = autoMatchTarget(entry.rawName);
     previewLines.push({
       rawName: entry.rawName,
       norm: entry.norm,
       qty: entry.qty,
-      itemId: match.itemId,
+      targetType: match.targetType,
+      targetId: match.targetId,
       factor: match.factor
     });
   });
 
-  previewLines.sort((a, b) => (b.itemId ? 1 : 0) - (a.itemId ? 1 : 0) || b.qty - a.qty);
+  previewLines.sort((a, b) => (b.targetId ? 1 : 0) - (a.targetId ? 1 : 0) || b.qty - a.qty);
   renderSalesPreview();
 }
 
@@ -991,30 +1349,61 @@ function renderSalesPreview() {
 
   let linkedCount = 0;
   previewLines.forEach((line, idx) => {
-    if (line.itemId) linkedCount++;
-    const totalDeduct = line.itemId ? +(line.qty * line.factor).toFixed(4) : 0;
+    if (line.targetId) linkedCount++;
+
+    const currentSelectVal = line.targetType && line.targetId ? `${line.targetType}:${line.targetId}` : '';
 
     let optionsHtml = `<option value="">-- Ignorar / Não abater --</option>`;
-    state.items.forEach(it => {
-      const sel = it.id === line.itemId ? 'selected' : '';
-      optionsHtml += `<option value="${it.id}" ${sel}>${it.produto} (${it.categoria})</option>`;
+    optionsHtml += `<optgroup label="Fichas Técnicas de Drinks (Compostos)">`;
+    recipes.forEach(rec => {
+      const val = `recipe:${rec.id}`;
+      const sel = currentSelectVal === val ? 'selected' : '';
+      optionsHtml += `<option value="${val}" ${sel}>[DRINK] ${rec.name}</option>`;
     });
+    optionsHtml += `</optgroup>`;
+
+    optionsHtml += `<optgroup label="Itens Diretos do Estoque">`;
+    state.items.forEach(it => {
+      const val = `item:${it.id}`;
+      const sel = currentSelectVal === val ? 'selected' : '';
+      optionsHtml += `<option value="${val}" ${sel}>${it.produto} (${it.categoria})</option>`;
+    });
+    optionsHtml += `</optgroup>`;
+
+    let summaryHtml = '<span style="color:var(--muted);">—</span>';
+    if (line.targetType === 'recipe') {
+      const rec = recipes.find(r => r.id === line.targetId);
+      if (rec && rec.ingredients.length > 0) {
+        const parts = rec.ingredients.map(ing => {
+          const it = state.items.find(i => i.id === ing.itemId);
+          const totalIng = +(line.qty * ing.factor).toFixed(4);
+          return `• <strong>-${formatNumDisplay(totalIng)}</strong> ${it ? it.produto : 'Item'}`;
+        });
+        summaryHtml = `<div class="recipe-breakdown">${parts.join('<br/>')}</div>`;
+      }
+    } else if (line.targetType === 'item' && line.targetId) {
+      const totalDeduct = +(line.qty * line.factor).toFixed(4);
+      summaryHtml = `<span style="font-weight:800;color:var(--danger);">-${formatNumDisplay(totalDeduct)} un/barril</span>`;
+    }
+
+    const isItemSingle = line.targetType === 'item' && line.targetId;
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td style="font-weight:600;">${line.rawName}</td>
+      <td style="font-weight:600;color:var(--cream-strong);">
+        ${line.rawName}
+        ${line.targetType === 'recipe' ? '<br/><span class="badge badge-recipe">Ficha Técnica</span>' : ''}
+      </td>
       <td class="num" style="font-weight:700;">${formatNumDisplay(line.qty)}</td>
       <td>
-        <select class="map-select" onchange="updateSalesLineItem(${idx}, this.value)">
+        <select class="map-select" onchange="updateSalesLineTarget(${idx}, this.value)">
           ${optionsHtml}
         </select>
       </td>
       <td class="num">
-        <input class="factor-input" type="number" step="0.001" min="0" value="${line.factor}" ${line.itemId ? '' : 'disabled'} onchange="updateSalesLineFactor(${idx}, this.value)" />
+        <input class="factor-input" type="number" step="0.0001" min="0" value="${line.factor}" ${isItemSingle ? '' : 'disabled'} title="${isItemSingle ? 'Fator por unidade vendida' : 'Definido pelos ingredientes da ficha técnica'}" onchange="updateSalesLineFactor(${idx}, this.value)" />
       </td>
-      <td class="num" style="font-weight:800;color:${line.itemId ? 'var(--danger)' : 'var(--muted)'};">
-        ${line.itemId ? '-' + formatNumDisplay(totalDeduct) : '—'}
-      </td>
+      <td>${summaryHtml}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -1023,33 +1412,52 @@ function renderSalesPreview() {
     `${linkedCount} de ${previewLines.length} produtos vinculados ao estoque`;
 }
 
-function updateSalesLineItem(idx, newItemIdStr) {
+function updateSalesLineTarget(idx, compositeVal) {
   const line = previewLines[idx];
   if (!line) return;
-  const newId = newItemIdStr ? parseInt(newItemIdStr, 10) : null;
-  line.itemId = newId;
 
-  if (newId) {
-    const it = state.items.find(i => i.id === newId);
-    if (it && normalizeStr(it.produto).includes('CHOPP BRAHMA BARRIL')) {
-      line.factor = line.norm.includes('500') ? 0.01 : 0.006;
-    } else if (line.factor === 0.006 || line.factor === 0.01) {
+  if (!compositeVal) {
+    line.targetType = null;
+    line.targetId = null;
+    line.factor = 1;
+  } else {
+    const [tType, tIdRaw] = compositeVal.split(':');
+    line.targetType = tType;
+    if (tType === 'recipe') {
+      line.targetId = tIdRaw;
       line.factor = 1;
+    } else {
+      const numId = parseInt(tIdRaw, 10);
+      line.targetId = numId;
+      const it = state.items.find(i => i.id === numId);
+      if (it && normalizeStr(it.produto).includes('CHOPP BRAHMA BARRIL')) {
+        line.factor = line.norm.includes('500') ? 0.01 : 0.006;
+      } else {
+        line.factor = 1;
+      }
     }
   }
 
-  savedAliases[line.norm] = { itemId: line.itemId, factor: line.factor };
+  savedAliases[line.norm] = {
+    targetType: line.targetType,
+    targetId: line.targetId,
+    factor: line.factor
+  };
   saveAliases();
   renderSalesPreview();
 }
 
 function updateSalesLineFactor(idx, val) {
   const line = previewLines[idx];
-  if (!line) return;
+  if (!line || line.targetType !== 'item') return;
   let f = parseFloat(val);
   if (isNaN(f) || f < 0) f = 0;
   line.factor = f;
-  savedAliases[line.norm] = { itemId: line.itemId, factor: line.factor };
+  savedAliases[line.norm] = {
+    targetType: line.targetType,
+    targetId: line.targetId,
+    factor: line.factor
+  };
   saveAliases();
   renderSalesPreview();
 }
@@ -1059,18 +1467,32 @@ function applySalesDeduction() {
   let linkedCount = 0;
 
   previewLines.forEach(line => {
-    if (!line.itemId || line.qty <= 0 || line.factor <= 0) return;
-    linkedCount++;
-    const amt = line.qty * line.factor;
-    deductions.set(line.itemId, (deductions.get(line.itemId) || 0) + amt);
+    if (!line.targetType || !line.targetId || line.qty <= 0) return;
+
+    if (line.targetType === 'recipe') {
+      const rec = recipes.find(r => r.id === line.targetId);
+      if (rec && rec.ingredients.length > 0) {
+        linkedCount++;
+        rec.ingredients.forEach(ing => {
+          if (ing.itemId && ing.factor > 0) {
+            const amt = line.qty * ing.factor;
+            deductions.set(ing.itemId, (deductions.get(ing.itemId) || 0) + amt);
+          }
+        });
+      }
+    } else if (line.targetType === 'item' && line.factor > 0) {
+      linkedCount++;
+      const amt = line.qty * line.factor;
+      deductions.set(line.targetId, (deductions.get(line.targetId) || 0) + amt);
+    }
   });
 
   if (deductions.size === 0) {
-    alert('Nenhum produto está vinculado para baixa. Selecione os itens correspondentes na coluna "Item Vinculado no Estoque".');
+    alert('Nenhum produto ou ficha técnica está vinculado para baixa.');
     return;
   }
 
-  if (!confirm(`Confirmar a baixa automática de ${linkedCount} linha(s) de venda (${deductions.size} produto(s) distintos no estoque)?`)) {
+  if (!confirm(`Confirmar a baixa automática de ${linkedCount} item(ns) vendido(s), abatendo ${deductions.size} insumo(s) distintos no estoque?`)) {
     return;
   }
 
@@ -1078,14 +1500,14 @@ function applySalesDeduction() {
     const item = state.items.find(i => i.id === itemId);
     if (item) {
       const current = Number(item.contagemUn) || 0;
-      item.contagemUn = Math.max(0, +(current - amt).toFixed(3));
+      item.contagemUn = Math.max(0, +(current - amt).toFixed(4));
     }
   });
 
   saveState();
   render();
   closeSalesModal();
-  showToast(`Baixa aplicada em ${deductions.size} produto(s) do estoque!`);
+  showToast(`Baixa aplicada em ${deductions.size} insumo(s) do estoque!`);
 }
 
 /* ==================== EXPORTAÇÃO / BACKUP / RESET ==================== */
@@ -1112,17 +1534,18 @@ function exportCSV() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'controle_estoque_jb_04_12.csv';
+  a.download = 'controle_estoque_ferreirinha_jb.csv';
   a.click();
   URL.revokeObjectURL(url);
 }
 
 function exportJSON() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const payload = { ...state, recipes };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'backup_estoque_jb_' + new Date().toISOString().slice(0,10) + '.json';
+  a.download = 'backup_estoque_ferreirinha_jb_' + new Date().toISOString().slice(0,10) + '.json';
   a.click();
   URL.revokeObjectURL(url);
   showToast('Backup JSON baixado!');
@@ -1136,8 +1559,12 @@ function importJSON(event) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (parsed && Array.isArray(parsed.items)) {
-        state = parsed;
-        document.getElementById('profileSelect').value = state.profile || 'cris';
+        state = { profile: parsed.profile || 'cris', items: parsed.items };
+        if (Array.isArray(parsed.recipes)) {
+          recipes = parsed.recipes;
+          saveRecipes();
+        }
+        document.getElementById('profileSelect').value = state.profile;
         saveState();
         render();
         showToast('Backup restaurado com sucesso!');
